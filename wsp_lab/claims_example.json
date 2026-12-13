@@ -1,0 +1,15 @@
+[
+  {"id": "c1", "claim": "The target arm is bigger. Shrink the goal by the size ratio fitted from the two robot descriptions.",
+   "edit": "scale_target_input", "args": {"from_model": true}, "predict": {"error": "decrease", "min_effect": 0.01}},
+  {"id": "c2", "claim": "c1 failed because joint 2 also reads 0.25 rad low on the target. Fix both together: shrink the goal AND add the offset back.",
+   "edit": "bundle", "steps": [
+      {"edit": "scale_target_input", "args": {"from_model": true}},
+      {"edit": "joint_offset", "args": {"from_model": true}}],
+   "predict": {"error": "decrease", "min_effect": 0.01}},
+  {"id": "c3", "claim": "The target motors are stronger, so commands should be smaller. Scale the output by 0.7.",
+   "edit": "scale_output", "args": {"k": 0.7}, "predict": {"error": "decrease", "min_effect": 0.005}},
+  {"id": "c4", "claim": "Links are not exactly in proportion. Fit a 2x2 output map by least squares from the target description.",
+   "edit": "fit_output_map", "args": {}, "predict": {"error": "decrease", "min_effect": 0.005}},
+  {"id": "c5", "claim": "The target motors seem weaker than the description suggests. Scale the output by 2.",
+   "edit": "scale_output", "args": {"k": 2.0}, "predict": {"error": "decrease", "min_effect": 0.005}}
+]
