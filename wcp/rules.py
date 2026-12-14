@@ -61,3 +61,18 @@ class MeanBetter:
         m = verifier.primary
         gain, se, b, a = _paired(before, after, m, verifier.metrics[m])
         return gain > 0, {"metric": m, "before": b, "after": a, "gain": gain, "se": se}
+
+
+@register("rule", "all_means_better")
+class AllMeansBetter:
+    """AgentMimic's release rule as its prompts state it: keep if the primary metric is better
+    and no other metric is worse, comparing means once, with no noise test. For comparison."""
+
+    def decide(self, before, after, verifier, claim=None):
+        m = verifier.primary
+        gain, se, b, a = _paired(before, after, m, verifier.metrics[m])
+        ok, why = gain > 0, "" if gain > 0 else "not better"
+        for g, direction in verifier.metrics.items():
+            if g != m and _paired(before, after, g, direction)[0] < 0:
+                ok, why = False, f"guard metric '{g}' got worse"
+        return ok, {"metric": m, "before": b, "after": a, "gain": gain, "se": se, "why_rejected": why}

@@ -237,3 +237,35 @@ def test_gate_blocks_harmful_edit(policy_path, tmp_path):
 
     assert claim("a")["kept"] is True
     assert claim("b")["kept"] is False and "gate" in claim("b")["decision"]["why_rejected"]
+
+
+def test_fit_pinned_units_keeps_action_and_slope_at_pin(policy_path):
+    p, ctx = adapter(policy_path), _ctx()
+    q, info = edits.apply(p, ctx, "fit_pinned_units", {"n_units": 64, "n_samples": 800})
+    x0 = np.asarray(ctx["pin_obs"], float)
+    teacher = ctx["teacher"]
+
+    def jac(f, h=1e-4):  # the edited policy must equal the teacher at the pin, in value and slope
+        return np.stack([(np.asarray(f(x0 + h * e)) - np.asarray(f(x0 - h * e))) / (2 * h)
+                         for e in np.eye(len(x0))], 1)
+
+    assert info["pin_error"] < 1e-8
+    assert np.allclose(q.act(x0), teacher(x0), atol=1e-6)
+    assert np.allclose(jac(q.act), jac(teacher), atol=1e-3)
+    assert info["fit_rms_after"] < info["fit_rms_before"]
+
+
+def test_limits_reject_large_edit_before_any_rollout(policy_path, tmp_path):
+    claims = [{"id": "big", "claim": "", "op": "scale_output", "args": {"k": 3.0}},
+              {"id": "small", "claim": "", "op": "scale_output", "args": {"k": 1.01}}]
+    cp = tmp_path / "c.json"
+    cp.write_text(json.dumps(claims))
+    _small_run(policy_path, tmp_path, {"type": "claims_file", "path": str(cp)}, name="base")
+    cfg = json.load(open(tmp_path / "base" / "config.json"))
+    cfg["limits"] = {"max_rel_action_change": 0.05}
+    run(dict(cfg), str(tmp_path / "lim"), quiet=True)
+    rows = {r["id"]: r for r in (json.loads(x) for x in open(tmp_path / "lim" / "log.jsonl"))
+            if r.get("step") == "claim"}
+    assert "edit too large" in rows["big"]["decision"]["why_rejected"]
+    assert rows["big"]["edit_size"]["rel_action_change"] > 0.05
+    assert "edit too large" not in json.dumps(rows["small"]["decision"])

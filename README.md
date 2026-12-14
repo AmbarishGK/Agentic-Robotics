@@ -21,22 +21,38 @@ Everything here runs on a laptop CPU. No GPU is needed.
 ## Quick start (one command)
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt && sh run_all.sh
+git clone -b wsp-lab-agentmimic https://github.com/AmbarishGK/Agentic-Robotics.git
+cd Agentic-Robotics
+./reproduce.sh            # quick check
+./reproduce.sh --full     # also reruns every method 10 times and checks the means (about 25 min more)
 ```
 
-`run_all.sh` trains the toy source policy, runs the tests, runs one full edit run, and
-checks every requirement in `REQUIREMENTS.md`. Expected time on a 4-core laptop CPU:
-about 3 minutes (2 min 47 s measured in a fresh clone on 14 Dec 2026). The install itself downloads about 3 GB, because the torch wheel on PyPI
-includes CUDA libraries. On a slow link, install the CPU wheel first:
+`reproduce.sh` does everything in order and prints a numbered message for each step:
+checks Python (3.10 or newer), makes `.venv`, installs the pinned packages, checks the
+installed versions, runs the tests, trains both start policies, runs the default edit on
+the toy arm and on the pendulum, compares the new numbers with `expected/expected.json`
+(with a tolerance), and checks the saved results against `REQUIREMENTS.md`. It ends with a
+PASS/FAIL line per step and the list of output folders. The full log is
+`outputs/reproduce/reproduce.log`. Real output from a fresh clone is in
+"Checked from a fresh clone" below.
+
+Tolerance: on the pinned versions the numbers come out exactly the same. Other CPUs can
+change the last digits, so each number may differ by 2% (quick) or 5% (full means), with a
+small absolute floor. The tolerances are written in `expected/expected.json`.
+
+The install downloads about 3 GB the first time, because the torch wheel on PyPI includes
+CUDA libraries. On a slow link, install the CPU wheel first:
 `pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu`
 (not tested here, because that site was blocked from the build machine).
+
+`run_all.sh` is the older, shorter version (toy arm only, no number check).
 
 Step by step instead:
 
 ```bash
 pip install -r requirements.txt
 python -m wsp_lab.train_source                                    # toy source policy, about 15 s
-python -m pytest -q tests                                         # 19 tests
+python -m pytest -q tests                                         # 21 tests
 python -m wcp.run --config configs/toy_arm.json --out outputs/toy_arm_run   # one edit run
 python -m wcp.replay outputs/toy_arm_run                          # rebuild it from the log
 python scripts/check_requirements.py                              # pass/fail table
@@ -129,17 +145,20 @@ After `python -m wcp.report RUN_DIR [RUN_DIR ...] --out REPORT_DIR`:
 |---|---|
 | `wcp/` | The pipeline. `pipeline.py` is the loop (read it first, it is short). |
 | `wcp/adapters/` | How the pipeline sees a policy: numpy MLP, or any PyTorch `nn.Module`. |
-| `wcp/edits.py` | Edit operations: output scale, input offset/scale, least-squares output map, added units fitted by least squares (`fit_residual_units`), weight scale/add, unit ablation, bundles, and a fine-tuning baseline. |
+| `wcp/edits.py` | Edit operations: output scale, input offset/scale, least-squares output map, added units fitted by least squares (`fit_residual_units`, and `fit_pinned_units` with AgentMimic's pin), weight scale/add, unit ablation, bundles, and a fine-tuning baseline. |
 | `wcp/proposers.py` | Where edits come from: a claims file (you or Claude Code write it), a grid, `best_of` and `coordinate_search` (pick numbers on separate seeds), random blind edits. |
 | `wcp/verifiers.py` | How edits are tested: the toy arm, or any Gymnasium env. |
-| `wcp/rules.py` | Keep or reject: paired test over seeds with guard metrics, and a weak rule for comparison. |
+| `wcp/rules.py` | Keep or reject: paired test over seeds with guard metrics, a weak rule, and AgentMimic's rule (`all_means_better`) for comparison. |
 | `wcp/replay.py` | Rebuild an edited policy from its log, or rebuild it without some edits (undo). |
 | `wcp/report.py` | Builds markdown tables and plots from run folders. |
 | `wsp_lab/` | The toy 2-link arm: source robot, bigger/weaker target robot, and a second target simulator. |
 | `configs/`, `claims/` | Every run is a config file plus a claims file. `*_v1.json` are the configs from before 14 Dec, kept for comparison. |
 | `experiments/compare_methods.py` | Runs every method with several run seeds and builds the report. |
+| `experiments/agentmimic_ideas.py` | Tests three AgentMimic ideas (pinned fit, its keep rule, an edit size cap) against our defaults. |
+| `reproduce.sh`, `expected/`, `scripts/compare_expected.py` | One-command rebuild and number check (see Quick start). |
 | `results/` | The comparison runs below (logs, summaries, configs and reports, without the policy files). |
 | `scripts/check_requirements.py` | Checks `REQUIREMENTS.md` and prints the pass/fail table. |
+| `docs/agentmimic-howto.md` | How to run AgentMimic yourself, and what I tested to make it better. |
 | `docs/` | How to extend the pipeline, what was found in your other repos, the checked paper catalog, related work, and a VLA / WAM plan. |
 
 ## What changed on 14 Dec 2026
@@ -164,6 +183,23 @@ Fixes found in review:
 - The run now stops if a final-check verifier was used during tuning.
 
 All results below were re-run after these fixes.
+
+## AgentMimic ideas tested (14 Dec 2026, later)
+
+Three ideas from AgentMimic's code, tested on both problems, 10 runs each, paired on the same
+seeds, held-out checks (details and the full table in `docs/agentmimic-howto.md`, Part C;
+saved runs in `results/agentmimic_ideas_toy/` and `results/agentmimic_ideas_pendulum/`):
+
+- Pinned fit (`fit_pinned_units`): no gain. Toy default search 0.0378 to 0.0376 error
+  (z +0.7); pendulum g = 14 return -192.10 to -191.93 (z +1.1). Without search it was worse
+  on the toy (0.0700 to 0.0722, z -2.0), because the pin costs fit quality.
+- AgentMimic's keep rule (`all_means_better`): same result as ours on the defaults. On random
+  edits it kept more edits, helped the target a little (z +3.4) and hurt the start robot more
+  (z -3.9).
+- An action-size cap of 5% (`limits`): protects the other robots but blocks the change the
+  new robot needs (toy target z -2.3; pendulum target -747 to -953, z -2.8).
+
+None of them helped on the robot being edited for, so no default changed. They stay as options.
 
 ## Results (real output, 14 Dec 2026, 4-core CPU, 10 runs per method)
 
@@ -228,7 +264,7 @@ What this shows, and what it does not:
 |---|---|---|---|
 | R1 | dependencies pinned | PASS | 5 listed, none unpinned |
 | R2 | >= 8 seeds, own seed offset for final checks | PASS | both configs OK |
-| R3 | tests pass | PASS | 19 passed |
+| R3 | tests pass | PASS | 21 passed |
 | R4 | same config and seeds give the same result | PASS | identical final checks, same weights sha256 |
 | R5 | held-out set never used before the final check | PASS | no leaks |
 | R6 | every edit logged, replay rebuilds the saved policy | PASS | max difference 0 |
@@ -258,4 +294,5 @@ acceptance rule.
 - No GPU, Isaac Lab, MuJoCo humanoid, VLA or real robot was used. The plan in
   `docs/plan-vla-wam.md` says what would be needed.
 - AgentMimic's own edit was not run. Its model files come from huggingface.co, which the
-  build machine could not reach. `docs/repos-review.md` has the commands to try it yourself.
+  build machine could not reach. `docs/agentmimic-howto.md` has the commands to try it yourself
+  (allow `huggingface.co` under Network access in a Claude cloud environment).

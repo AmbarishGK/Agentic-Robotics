@@ -1,0 +1,102 @@
+{
+  "step": "final",
+  "kept": [
+    "rand7",
+    "rand10",
+    "rand27",
+    "rand29"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.16166239037540076,
+        "fails": 209.875
+      },
+      "start_std": {
+        "error": 0.002861444526061452,
+        "fails": 6.770471602058878
+      },
+      "end": {
+        "error": 0.1347878010065565,
+        "fails": 149.125
+      },
+      "end_std": {
+        "error": 0.0023839360619771367,
+        "fails": 4.793969425970806
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19504693395773787,
+        "fails": 227.375
+      },
+      "start_std": {
+        "error": 0.004286122055194599,
+        "fails": 5.680480361981471
+      },
+      "end": {
+        "error": 0.17342666323494083,
+        "fails": 195.5
+      },
+      "end_std": {
+        "error": 0.004760748357685168,
+        "fails": 2.390457218668787
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.030377680411410708,
+        "fails": 1.75
+      },
+      "start_std": {
+        "error": 0.0014656886229864777,
+        "fails": 0.8864052604279183
+      },
+      "end": {
+        "error": 0.07300279460504996,
+        "fails": 41.0
+      },
+      "end_std": {
+        "error": 0.0026117176897084357,
+        "fails": 8.315218406202998
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0006331785563528915,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 224,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "final_check_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "time": "2026-12-14T04:37:00"
+}

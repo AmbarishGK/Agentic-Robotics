@@ -114,6 +114,67 @@ def fit_residual_units(policy, ctx, n_units=64, ridge=1e-4, n_samples=3000, on_p
                "fit_rms_before": round(rms_before, 5), "fit_rms_after": round(rms_after, 5)}
 
 
+@register("edit", "fit_pinned_units")
+def fit_pinned_units(policy, ctx, n_units=64, ridge=1e-4, n_samples=3000, on_policy_episodes=0,
+                     feature_scale=1.0, seed=0, fd_step=1e-4):
+    """fit_residual_units plus AgentMimic's pin constraint.
+
+    AgentMimic's fit_pinned_features (agentmimic/edits/fits.py) solves the same ridge least
+    squares, but adds equality constraints so the fitted map is EXACT, in value and in slope,
+    at one chosen point (the standing pose there). It solves them with a KKT system. Here the
+    point is ctx["pin_obs"] (toy arm: arm resting at its goal; pendulum: upright and still),
+    and the target at that point is the teacher's residual and its Jacobian (finite
+    differences). Features are tanh, not SiLU, to fit the branch format of this repo.
+    """
+    if "pin_obs" not in ctx:
+        raise ValueError("fit_pinned_units needs ctx['pin_obs']")
+    rng = np.random.default_rng(seed)
+    X = [ctx["sample_obs"](rng) for _ in range(n_samples)]
+    n_on_policy = 0
+    if on_policy_episodes:
+        visited = ctx["rollout_obs"](policy, rng, on_policy_episodes)
+        n_on_policy = len(visited)
+        X += list(visited)
+    X = np.array(X, float)
+    W_post, _ = policy.post_affine()
+    W_inv = np.linalg.pinv(W_post)
+
+    def resid(x):
+        return W_inv @ (ctx["teacher"](x) - policy.act(x))
+
+    Y = np.array([resid(x) for x in X])
+    n, d = X.shape
+    mu, sd = X.mean(0), X.std(0) + 1e-8
+    Wf = rng.normal(size=(n_units, d)) * feature_scale / sd
+    bf = rng.uniform(-1.5, 1.5, n_units) - Wf @ mu
+    D = np.c_[np.tanh(X @ Wf.T + bf), X, np.ones(n)]
+    reg = ridge * n * np.eye(D.shape[1])
+    reg[n_units:, n_units:] = 0.0
+    A = D.T @ D + reg
+    B = D.T @ Y
+    # pin: value and Jacobian of the fitted residual equal the target's at p
+    pnt = np.asarray(ctx["pin_obs"], float)
+    h = np.tanh(Wf @ pnt + bf)
+    rows, vals = [np.r_[h, pnt, 1.0]], [resid(pnt)]
+    for i in range(d):
+        e = np.zeros(d)
+        e[i] = 1.0
+        rows.append(np.r_[(1 - h**2) * Wf[:, i], e, 0.0])
+        vals.append((resid(pnt + fd_step * e) - resid(pnt - fd_step * e)) / (2 * fd_step))
+    C, V = np.array(rows), np.array(vals)
+    m = A.shape[0]
+    K = np.block([[A, C.T], [C, np.zeros((len(C), len(C)))]])
+    sol = np.linalg.solve(K, np.r_[B, V])[:m]
+    R, L, c = sol[:n_units], sol[n_units:n_units + d], sol[-1]
+    p = policy.clone()
+    p.add_output_branch(Wf, bf, R, L, c)
+    pin_err = float(np.max(np.abs(np.r_[h, pnt, 1.0] @ sol - resid(pnt))))
+    return p, {"n_units": n_units, "n_fit_states": n, "n_on_policy_states": n_on_policy,
+               "fit_rms_before": round(float(np.sqrt(np.mean(Y**2))), 5),
+               "fit_rms_after": round(float(np.sqrt(np.mean((Y - D @ sol) ** 2))), 5),
+               "pin_error": pin_err}
+
+
 # ---- edits that change trained weights inside the network ---------------
 @register("edit", "scale_param")
 def scale_param(policy, ctx, name, factor, rows=None, cols=None):

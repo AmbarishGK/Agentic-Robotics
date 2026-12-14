@@ -64,10 +64,14 @@ class ToyArmContext:
             return out
 
         d_off = self.tgt["q2_offset"] - self.src["q2_offset"]
+        q_rest = np.array([1.0, 1.45])  # a mid-range pose; the goal is where the arm already is
+        m_rest = tgt.measure(q_rest)
+        goal_rest = np.asarray(tgt.fk(q_rest[None]), float).ravel()[:2]
         return {
             "sample_obs": sample_obs,
             "teacher": teacher,
             "rollout_obs": rollout_obs,
+            "pin_obs": np.array([m_rest[0], m_rest[1], goal_rest[0], goal_rest[1]]),
             "values": {
                 "size_ratio": self.size_ratio,
                 "goal_scale": [1.0, 1.0, 1.0 / self.size_ratio, 1.0 / self.size_ratio],
@@ -110,4 +114,5 @@ class PendulumContext:
             return out
 
         return {"sample_obs": sample_obs, "teacher": lambda o: expert(o, g=g), "rollout_obs": rollout_obs,
+                "pin_obs": np.array([1.0, 0.0, 0.0]),  # upright and still
                 "values": {"g": g}}

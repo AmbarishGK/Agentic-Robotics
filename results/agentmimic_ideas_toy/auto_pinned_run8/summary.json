@@ -1,0 +1,113 @@
+{
+  "step": "final",
+  "kept": [
+    "fit_pinned_units:seed=8"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.16040131950051212,
+        "fails": 206.875
+      },
+      "start_std": {
+        "error": 0.0026058573331186542,
+        "fails": 4.356850107261306
+      },
+      "end": {
+        "error": 0.06942215107210559,
+        "fails": 43.5
+      },
+      "end_std": {
+        "error": 0.00270853918877976,
+        "fails": 3.2071349029490928
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19501370323014244,
+        "fails": 225.25
+      },
+      "start_std": {
+        "error": 0.0049224512181649475,
+        "fails": 5.391792704790177
+      },
+      "end": {
+        "error": 0.12180162458822423,
+        "fails": 126.75
+      },
+      "end_std": {
+        "error": 0.005578989118946431,
+        "fails": 6.273527146441853
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.031227420789069798,
+        "fails": 2.0
+      },
+      "start_std": {
+        "error": 0.0013670998567290199,
+        "fails": 0.7559289460184544
+      },
+      "end": {
+        "error": 0.1184724371884062,
+        "fails": 178.875
+      },
+      "end_std": {
+        "error": 0.0012565098574248055,
+        "fails": 3.563204817496262
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0,
+  "wrapper_numbers": 458,
+  "trained_weights": 4738,
+  "rollout_sets_used": 92,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807,
+      500800,
+      500801,
+      500802,
+      500803
+    ],
+    "toy_arm/target/gate/seeds+3000000": [
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807
+    ]
+  },
+  "final_check_seeds": [
+    800,
+    801,
+    802,
+    803,
+    804,
+    805,
+    806,
+    807
+  ],
+  "time": "2026-12-14T04:43:57"
+}

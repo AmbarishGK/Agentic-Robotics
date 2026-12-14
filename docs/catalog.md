@@ -77,3 +77,35 @@ These are base models, not weight-change methods. They matter for the WAM plan.
 | RIPT-VLA, arXiv 2505.17016 | sim only; project page links no code (checkpoints appear on Hugging Face under tanshh97/RIPT_VLA, which I did not open) | QueST LIBERO 82.7 to 93.6; one-demo LIBERO-LONG 4% to 97% |
 | WAM-RL, arXiv 2606.17906 | no code; sim only; no seeds | LIBERO-Object 68% to 82%; 8 A800 for 8 h |
 | HINT-WAM, arXiv 2611.24789 | no code link; sim only; one training seed | Fast-WAM LIBERO-90 78.9% (SFT) to 85.2%; 8 A5000; gains on RoboTwin not significant per the authors |
+
+## Second GitHub search (14 Dec 2026)
+
+I searched for working code on: RL fine-tuning of VLAs, residual and low-rank edits on a frozen policy,
+test-time adaptation, model editing (ROME or MEMIT style) used for control, and weight-space learning.
+Only repos and pages I opened are in the table. Star counts are from the page as I read it on
+14 Dec 2026 (some pages were cached copies). "Last commit" says "not shown" where the page I read
+did not show a date. CPU means "can the main part run without a GPU", from the README, not from my own run.
+
+| repo | stars | license | last commit | CPU? | released model, how to run | verdict |
+|---|---|---|---|---|---|---|
+| RLinf/RLinf | about 5.5k | Apache-2.0 | not shown (772 commits) | not stated; built for GPU clusters | VLA examples (pi0, pi0.5, OpenVLA-OFT, GR00T) with PPO, GRPO, SAC, DSRL; Docker image and PyPI package | best single framework for VLA RL fine-tuning, including the DSRL example already in this catalog; needs GPUs |
+| ankile/robust-rearrangement (ResiP, arXiv 2407.16677) | 266 | MIT | not shown (1,343 commits) | no; IsaacGym, Python 3.8 | base behavior-cloning checkpoints on S3; `python -m src.train.residual_ppo ...` | residual PPO on a frozen diffusion policy. Paper says peg task 5% to 99%. Same idea as our `fit_residual_units` (a small learned add-on, base frozen), trained with RL instead of a fitted teacher |
+| amazon-far/residual-offpolicy-rl (ResFiT, arXiv 2509.19301) | 155 | no license file named on the page | not shown (7 commits) | no; CUDA | no released checkpoints; robosuite and DexMimicGen tasks | residual TD3 on an ACT base, also on a real humanoid. Good method, but no checkpoints, so not replicable on a laptop |
+| CuboiLeo/SuperMimic-Reproduced | 320 | MIT | not shown (7 commits) | not stated (runs on mjlab with MuJoCo Warp); training used 4x RTX 5090 for 7.1 h | checkpoint e8-boneseed-100k (223 MB); `scripts/eval_benchmark.py` | an outside reproduction of SuperMimic, one of AgentMimic's baselines. It matched one number (BONES-SEED 0.930 vs paper above 0.90) and missed another (LAFAN1 0.56 to 0.59 vs 0.82). Useful as an eval template and as a warning: reproductions do not always match |
+| meetsitaram/sonic-x2 | 76 | none shown | not shown (16 commits) | yes: `scripts/eval_x2_mujoco_onnx.py` plays ONNX policies in MuJoCo on CPU at 50 Hz | SONIC moved to the AgiBot X2 by fine-tuning and by a frozen G1 core plus LoRA; `./install.sh`, `./play_*.sh` | closest public example of moving SONIC to another humanoid, and a CPU eval player we can copy for an AgentMimic eval |
+| Policy Decorator (project page policydecorator.github.io) | - | - | - | - | page only; I could not open the code repo (fetch limit), so no verdict on the code | residual policy on a frozen base with a bounded residual and slow growth; listed for later |
+| Make-An-Agent (Hugging Face cheryyunl/Make-An-Agent) | GitHub repo about 50 per a listing site; I did not open the GitHub code | apache-2.0 (model page) | listing says Jul 2024 | not stated | autoencoder.pt, behavior_embedding.pt, model-best.pt | weight-space learning: a diffusion model writes policy weights from a behavior embedding. Real weight generation, but older and sim only; not added |
+
+Searched and found nothing to list:
+- Test-time RL for VLAs (arXiv 2601.06748): no code link found.
+- ROME or MEMIT style model editing used for robot control: no repo found.
+
+What went into the pipeline from this search and the AgentMimic reading:
+- `fit_pinned_units` (new edit): AgentMimic's pinned fit. It fits a small add-on network like
+  `fit_residual_units`, but forces the edited policy to keep the same action and the same slope
+  (Jacobian) at one chosen rest state. Results in README, "AgentMimic ideas tested".
+- `all_means_better` (new rule): AgentMimic's keep rule (keep an edit if the main metric mean is better
+  and no other mean is worse). Kept as an option to compare with our paired test over seeds.
+- `limits` (new config key): a cap on how much an edit may change the actions before it is tested.
+- Not added: residual RL (ResiP, ResFiT). Our fitted add-on already covers "small add-on on a frozen
+  base"; RL training needs a GPU simulator.

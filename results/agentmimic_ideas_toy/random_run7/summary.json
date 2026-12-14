@@ -1,0 +1,104 @@
+{
+  "step": "final",
+  "kept": [
+    "rand0",
+    "rand3",
+    "rand5",
+    "rand13",
+    "rand15",
+    "rand18"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.1603195112439601,
+        "fails": 211.25
+      },
+      "start_std": {
+        "error": 0.003250924035020581,
+        "fails": 3.693623849670827
+      },
+      "end": {
+        "error": 0.12454372914860562,
+        "fails": 122.125
+      },
+      "end_std": {
+        "error": 0.00220992601743454,
+        "fails": 4.223657859520077
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19465059952384495,
+        "fails": 225.875
+      },
+      "start_std": {
+        "error": 0.0039925476302874975,
+        "fails": 4.733995594179856
+      },
+      "end": {
+        "error": 0.15463995915645817,
+        "fails": 169.375
+      },
+      "end_std": {
+        "error": 0.002637371507622267,
+        "fails": 6.7175144212722016
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.03081676858671352,
+        "fails": 1.375
+      },
+      "start_std": {
+        "error": 0.001419337367944105,
+        "fails": 0.5175491695067657
+      },
+      "end": {
+        "error": 0.08675413150046918,
+        "fails": 67.625
+      },
+      "end_std": {
+        "error": 0.0013499086863179182,
+        "fails": 3.6228441865473595
+      }
+    }
+  },
+  "weights_changed_fraction": 0.028493035035880118,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 264,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707
+    ]
+  },
+  "final_check_seeds": [
+    700,
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707
+  ],
+  "time": "2026-12-14T04:43:31"
+}

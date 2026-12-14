@@ -1,0 +1,104 @@
+{
+  "policy": {
+    "type": "numpy_mlp",
+    "path": "outputs/source_policy.npz"
+  },
+  "context": {
+    "type": "toy_arm"
+  },
+  "proposer": {
+    "type": "chain",
+    "proposers": [
+      {
+        "type": "claims_file",
+        "path": "claims/toy_arm_v2_c2.json"
+      },
+      {
+        "type": "grid",
+        "op": "fit_pinned_units",
+        "arg": "seed",
+        "values": [
+          3
+        ],
+        "base_args": {
+          "n_units": 64,
+          "on_policy_episodes": 40
+        },
+        "why": "Add 64 units fitted by least squares to the target's kinematic model (random + on-policy states). Pinned at a rest point (AgentMimic's KKT constraint)."
+      },
+      {
+        "type": "coordinate_search",
+        "op": "scale_output",
+        "args": {
+          "k": 1.0
+        },
+        "vars": [
+          {
+            "path": [
+              "k"
+            ],
+            "start": 1.0,
+            "min": 0.5,
+            "max": 8.0
+          }
+        ],
+        "max_evals": 20,
+        "why": "Motor strength is not in the description. Tune the output gain.",
+        "selection_offset": 500300
+      }
+    ]
+  },
+  "verifier": {
+    "type": "toy_arm",
+    "split": "tuning",
+    "arm": "target"
+  },
+  "rule": {
+    "type": "paired_se",
+    "z": 2.0,
+    "min_effect": 0.002
+  },
+  "seeds": 8,
+  "validation": {
+    "type": "toy_arm",
+    "split": "validation",
+    "arm": "target",
+    "seed_offset": 1000000
+  },
+  "final_checks": [
+    {
+      "type": "toy_arm",
+      "split": "test",
+      "arm": "target",
+      "seed_offset": 2000000
+    },
+    {
+      "type": "toy_arm",
+      "split": "test",
+      "arm": "target_sim2",
+      "seed_offset": 2000000
+    },
+    {
+      "type": "toy_arm",
+      "split": "test",
+      "arm": "source",
+      "seed_offset": 2000000
+    }
+  ],
+  "label": "v2_search_pinned",
+  "seed_base": 300,
+  "gate": {
+    "checks": [
+      {
+        "type": "toy_arm",
+        "split": "gate",
+        "arm": "target",
+        "seed_offset": 3000000
+      }
+    ],
+    "z": 1.0,
+    "tolerance": {
+      "error": 0.002
+    }
+  }
+}

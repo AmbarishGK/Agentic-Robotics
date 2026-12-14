@@ -1,0 +1,108 @@
+{
+  "step": "final",
+  "kept": [
+    "rand7",
+    "rand8",
+    "rand9",
+    "rand10",
+    "rand13",
+    "rand16",
+    "rand20",
+    "rand24",
+    "rand27",
+    "rand29"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.16166239037540076,
+        "fails": 209.875
+      },
+      "start_std": {
+        "error": 0.002861444526061452,
+        "fails": 6.770471602058878
+      },
+      "end": {
+        "error": 0.13304254717096387,
+        "fails": 140.75
+      },
+      "end_std": {
+        "error": 0.002830333319770183,
+        "fails": 6.135377506140689
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19504693395773787,
+        "fails": 227.375
+      },
+      "start_std": {
+        "error": 0.004286122055194599,
+        "fails": 5.680480361981471
+      },
+      "end": {
+        "error": 0.1705458437681015,
+        "fails": 188.125
+      },
+      "end_std": {
+        "error": 0.004596571270719424,
+        "fails": 2.295181287579947
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.030377680411410708,
+        "fails": 1.75
+      },
+      "start_std": {
+        "error": 0.0014656886229864777,
+        "fails": 0.8864052604279183
+      },
+      "end": {
+        "error": 0.08473692131788443,
+        "fails": 65.5
+      },
+      "end_std": {
+        "error": 0.0018951094166529527,
+        "fails": 10.528871870107588
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0149852258336851,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 264,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "final_check_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "time": "2026-12-14T04:37:01"
+}

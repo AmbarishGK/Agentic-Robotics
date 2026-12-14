@@ -1,0 +1,100 @@
+{
+  "step": "final",
+  "kept": [
+    "rand4",
+    "rand23"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.15997749522056265,
+        "fails": 209.0
+      },
+      "start_std": {
+        "error": 0.0031510186480974605,
+        "fails": 4.566962103755937
+      },
+      "end": {
+        "error": 0.1524050873379456,
+        "fails": 193.5
+      },
+      "end_std": {
+        "error": 0.0029632917596768087,
+        "fails": 5.42481072744215
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19254656151959443,
+        "fails": 224.0
+      },
+      "start_std": {
+        "error": 0.004689252155759894,
+        "fails": 4.65985898008574
+      },
+      "end": {
+        "error": 0.18674354893203954,
+        "fails": 218.5
+      },
+      "end_std": {
+        "error": 0.004397434452621594,
+        "fails": 4.140393356054125
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.03034469280399783,
+        "fails": 1.625
+      },
+      "start_std": {
+        "error": 0.0015597622169095035,
+        "fails": 0.7440238091428449
+      },
+      "end": {
+        "error": 0.04001580680362199,
+        "fails": 6.625
+      },
+      "end_std": {
+        "error": 0.0022831372133789002,
+        "fails": 3.50255009141299
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0014774166314900801,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 240,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      600,
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      600,
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607
+    ]
+  },
+  "final_check_seeds": [
+    600,
+    601,
+    602,
+    603,
+    604,
+    605,
+    606,
+    607
+  ],
+  "time": "2026-12-14T04:43:02"
+}

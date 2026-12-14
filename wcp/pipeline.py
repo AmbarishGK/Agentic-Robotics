@@ -48,6 +48,25 @@ def _std(results):
     return {k: float(np.std([r[k] for r in results], ddof=1)) if len(results) > 1 else 0.0 for k in results[0]}
 
 
+def _edit_size(current, cand, ctx, limits, n_states=200):
+    """How big one edit is. rel_weight_change: change of the trained weights relative to their
+    size (wrappers and added units not counted). rel_action_change: RMS change of the actions on
+    states from ctx["sample_obs"], relative to the RMS action."""
+    a, b = cand.params(), current.params()
+    num = sum(float(np.sum((a[k] - b[k]) ** 2)) for k in b)
+    den = sum(float(np.sum(b[k] ** 2)) for k in b)
+    out = {"rel_weight_change": float(np.sqrt(num / max(den, 1e-12)))}
+    if "max_rel_action_change" in limits and "sample_obs" in ctx:
+        rng = np.random.default_rng(limits.get("seed", 0))
+        X = [ctx["sample_obs"](rng) for _ in range(n_states)]
+        da = np.array([cand.act(x) - current.act(x) for x in X])
+        a0 = np.array([current.act(x) for x in X])
+        out["rel_action_change"] = float(np.sqrt(np.mean(da**2) / max(np.mean(a0**2), 1e-12)))
+    else:
+        out["rel_action_change"] = 0.0
+    return out
+
+
 def run(config, out_dir, quiet=False):
     say = (lambda *a: None) if quiet else print
     os.makedirs(out_dir, exist_ok=True)
@@ -68,6 +87,7 @@ def run(config, out_dir, quiet=False):
     seed_base = config.get("seed_base", 0)
     seeds = list(range(seed_base, seed_base + config.get("seeds", 8)))
     max_kept = config.get("max_kept", None)
+    limits = config.get("limits", {})  # optional caps on the size of one edit
 
     n_rollout_sets = [0]  # how many (policy, seed) evaluations the run paid for
     seen = {}  # verifier name -> seeds used BEFORE the final checks (for the leak check)
@@ -107,6 +127,18 @@ def run(config, out_dir, quiet=False):
             write(rec)
             history.append(rec)
             say(f"[{claim.get('id')}] edit failed: {rec['error']}")
+            continue
+        size = _edit_size(current, cand, ctx, limits) if limits else {}
+        too_big = [k for k, cap in (("rel_weight_change", limits.get("max_rel_weight_change")),
+                                     ("rel_action_change", limits.get("max_rel_action_change")))
+                   if cap is not None and size[k] > cap]
+        if too_big:  # rejected before any rollout, so a too-large edit costs nothing to test
+            rec = {"step": "claim", "id": claim.get("id"), "claim": claim.get("claim"), "op": claim["op"],
+                   "args": args, "edit_info": info, "edit_size": size, "kept": False,
+                   "decision": {"why_rejected": f"edit too large: {too_big}"}}
+            write(rec)
+            history.append(rec)
+            say(f"[{claim.get('id')}] REJECTED before testing: edit too large {size}")
             continue
         cand_res = evaluate(tune, cand, seeds)
         keep, det = rule.decide(cur_res, cand_res, tune, claim)
