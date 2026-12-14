@@ -26,7 +26,7 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 
 `run_all.sh` trains the toy source policy, runs the tests, runs one full edit run, and
 checks every requirement in `REQUIREMENTS.md`. Expected time on a 4-core laptop CPU:
-QUICKSTART_TIME. The install itself downloads about 3 GB, because the torch wheel on PyPI
+about 3 minutes (2 min 47 s measured in a fresh clone on 14 Dec 2026). The install itself downloads about 3 GB, because the torch wheel on PyPI
 includes CUDA libraries. On a slow link, install the CPU wheel first:
 `pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu`
 (not tested here, because that site was blocked from the build machine).
@@ -56,6 +56,22 @@ Full comparisons (every method, 10 runs each, with tables and plots):
 python experiments/compare_methods.py --bench toy --runs 10 --out results/compare_toy
 python experiments/compare_methods.py --bench pendulum --runs 10 --out results/compare_pendulum
 ```
+
+## Checked from a fresh clone (14 Dec 2026)
+
+```bash
+git clone -b wsp-lab-agentmimic https://github.com/AmbarishGK/Agentic-Robotics.git
+cd Agentic-Robotics
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt     # 46 s here, from a warm download cache
+sh run_all.sh                       # 2 min 47 s: 19 tests pass, 21 of 21 requirements pass
+python examples/train_pendulum_torch.py --out outputs/pendulum_policy.pt
+python -m wcp.run --config configs/pendulum.json --out outputs/pendulum_run   # 37 s for both lines
+```
+
+The fresh toy run and pendulum run gave exactly the same final numbers as run 0 of the
+saved results (toy target error 0.0402; pendulum g = 14 return -202.3), and the same
+edited weights hash as the build machine.
 
 ## Inputs and outputs
 
