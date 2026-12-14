@@ -11,23 +11,39 @@
     "proposers": [
       {
         "type": "claims_file",
-        "path": "claims/toy_arm.json"
+        "path": "claims/toy_arm_v2_c2.json"
       },
       {
         "type": "grid",
-        "op": "scale_output",
-        "arg": "k",
+        "op": "fit_residual_units",
+        "arg": "seed",
         "values": [
-          1.25,
-          1.5,
-          2.0
+          0
         ],
-        "why": "Motor strength is not in the description. Search the output gain."
+        "base_args": {
+          "n_units": 64,
+          "on_policy_episodes": 40
+        },
+        "why": "Add 64 units fitted by least squares to the target's kinematic model (random + on-policy states)."
       },
       {
-        "type": "random_param_scale",
-        "n": 6,
-        "seed": 1
+        "type": "coordinate_search",
+        "op": "scale_output",
+        "args": {
+          "k": 1.0
+        },
+        "vars": [
+          {
+            "path": [
+              "k"
+            ],
+            "start": 1.0,
+            "min": 0.5,
+            "max": 8.0
+          }
+        ],
+        "max_evals": 20,
+        "why": "Motor strength is not in the description. Tune the output gain."
       }
     ]
   },
@@ -67,5 +83,20 @@
       "arm": "source",
       "seed_offset": 2000000
     }
-  ]
+  ],
+  "label": "toy_arm_v2",
+  "gate": {
+    "checks": [
+      {
+        "type": "toy_arm",
+        "split": "gate",
+        "arm": "target",
+        "seed_offset": 3000000
+      }
+    ],
+    "z": 1.0,
+    "tolerance": {
+      "error": 0.002
+    }
+  }
 }

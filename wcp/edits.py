@@ -64,6 +64,56 @@ def fit_output_map(policy, ctx, n_samples=2000, seed=0):
     return p, {"W": W.round(4).tolist(), "b": b.round(4).tolist()}
 
 
+@register("edit", "fit_residual_units")
+def fit_residual_units(policy, ctx, n_units=64, ridge=1e-4, n_samples=3000, on_policy_episodes=0,
+                       feature_scale=1.0, seed=0):
+    """Add new hidden units, fitted by least squares, so that policy(obs) ~= teacher(obs).
+
+    This is the AgentMimic method (agentmimic/edits/fits.py, FeatureFit): random tanh
+    features of the observation plus a linear term, with only the readout solved by ridge
+    least squares. No gradients. The trained weights stay as they are; the new units are
+    summed into the net's output before the output wrappers, so later gain edits scale them too.
+
+    Where the fit happens matters. on_policy_episodes > 0 also fits on states that the
+    CURRENT policy visits on the tuning robot (ctx["rollout_obs"]), labelled by the teacher.
+    This is DAgger's idea (Ross et al. 2011) used without gradients.
+
+    Needs ctx["sample_obs"](rng) and ctx["teacher"](obs); ctx["rollout_obs"](policy, rng, n)
+    for on-policy states.
+    """
+    if "teacher" not in ctx or "sample_obs" not in ctx:
+        raise ValueError("fit_residual_units needs ctx['teacher'] and ctx['sample_obs']")
+    rng = np.random.default_rng(seed)
+    X = [ctx["sample_obs"](rng) for _ in range(n_samples)]
+    n_on_policy = 0
+    if on_policy_episodes:
+        if "rollout_obs" not in ctx:
+            raise ValueError("on_policy_episodes needs ctx['rollout_obs']")
+        visited = ctx["rollout_obs"](policy, rng, on_policy_episodes)
+        n_on_policy = len(visited)
+        X += list(visited)
+    X = np.array(X, float)
+    # residual wanted at the FINAL action, mapped back through the output wrappers
+    W_post, _ = policy.post_affine()
+    W_inv = np.linalg.pinv(W_post)
+    Y = np.array([W_inv @ (ctx["teacher"](x) - policy.act(x)) for x in X])
+    n, d = X.shape
+    mu, sd = X.mean(0), X.std(0) + 1e-8
+    Wf = rng.normal(size=(n_units, d)) * feature_scale / sd
+    bf = rng.uniform(-1.5, 1.5, n_units) - Wf @ mu
+    D = np.c_[np.tanh(X @ Wf.T + bf), X, np.ones(n)]
+    reg = ridge * n * np.eye(D.shape[1])
+    reg[n_units:, n_units:] = 0.0  # like AgentMimic: no penalty on the linear and constant terms
+    sol = np.linalg.solve(D.T @ D + reg, D.T @ Y)
+    R, L, c = sol[:n_units], sol[n_units:n_units + d], sol[-1]
+    p = policy.clone()
+    p.add_output_branch(Wf, bf, R, L, c)
+    rms_before = float(np.sqrt(np.mean(Y**2)))
+    rms_after = float(np.sqrt(np.mean((Y - D @ sol) ** 2)))
+    return p, {"n_units": n_units, "n_fit_states": n, "n_on_policy_states": n_on_policy,
+               "fit_rms_before": round(rms_before, 5), "fit_rms_after": round(rms_after, 5)}
+
+
 # ---- edits that change trained weights inside the network ---------------
 @register("edit", "scale_param")
 def scale_param(policy, ctx, name, factor, rows=None, cols=None):

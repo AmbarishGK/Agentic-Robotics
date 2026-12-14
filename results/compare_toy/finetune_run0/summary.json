@@ -1,0 +1,99 @@
+{
+  "step": "final",
+  "kept": [
+    "finetune_teacher:seed=0"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.16166239037540076,
+        "fails": 209.875
+      },
+      "start_std": {
+        "error": 0.002861444526061452,
+        "fails": 6.770471602058878
+      },
+      "end": {
+        "error": 0.0672176446097989,
+        "fails": 39.5
+      },
+      "end_std": {
+        "error": 0.0015817481969603797,
+        "fails": 4.035556254807296
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19504693395773787,
+        "fails": 227.375
+      },
+      "start_std": {
+        "error": 0.004286122055194599,
+        "fails": 5.680480361981471
+      },
+      "end": {
+        "error": 0.12548390956060068,
+        "fails": 134.375
+      },
+      "end_std": {
+        "error": 0.003853941945266292,
+        "fails": 4.50198368975912
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.030377680411410708,
+        "fails": 1.75
+      },
+      "start_std": {
+        "error": 0.0014656886229864777,
+        "fails": 0.8864052604279183
+      },
+      "end": {
+        "error": 0.12995166508435674,
+        "fails": 187.125
+      },
+      "end_std": {
+        "error": 0.0016045595054185063,
+        "fails": 4.38951673226759
+      }
+    }
+  },
+  "weights_changed_fraction": 1.0,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 32,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "final_check_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "time": "2026-12-14T01:07:57"
+}

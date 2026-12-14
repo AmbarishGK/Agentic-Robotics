@@ -38,7 +38,8 @@ def main():
         rows = [x for x in recs if x["step"] == "claim"]
         claim_tables.append((r, label, rows, final))
 
-    lines = ["# Results", "", "Mean +- std across runs (each run itself averages its seeds).", ""]
+    lines = ["# Results", "", ("Mean +- std across runs (each run itself averages its seeds). 'rollout sets used' counts "
+             "(policy, seed) evaluations paid for while tuning, a measure of cost."), ""]
     checks = sorted({c for fs in groups.values() for f in fs for c in f["final_checks"]})
     for check in checks:
         metric_names = None
@@ -52,15 +53,17 @@ def main():
             end = [f["final_checks"][check]["end"] for f in fs]
             metric_names = metric_names or list(start[0])
             rows.append((label, len(fs), start, end, [f["weights_changed_fraction"] for f in fs],
-                         [len(f["kept"]) for f in fs]))
-        head = "| run | n runs | " + " | ".join(f"{m} start | {m} end" for m in metric_names) + " | weights changed | edits kept |"
-        lines += [head, "|" + "---|" * (2 + 2 * len(metric_names) + 2)]
-        for label, n, start, end, frac, nk in rows:
+                         [len(f["kept"]) for f in fs], [f.get("rollout_sets_used", 0) for f in fs]))
+        head = ("| run | n runs | " + " | ".join(f"{m} start | {m} end" for m in metric_names)
+                + " | weights changed | edits kept | rollout sets used |")
+        lines += [head, "|" + "---|" * (2 + 2 * len(metric_names) + 3)]
+        for label, n, start, end, frac, nk, cost in rows:
             cells = []
             for m in metric_names:
                 s, e = np.array([x[m] for x in start]), np.array([x[m] for x in end])
                 cells += [f"{s.mean():.3f} +- {s.std():.3f}", f"{e.mean():.3f} +- {e.std():.3f}"]
-            lines.append(f"| {label} | {n} | " + " | ".join(cells) + f" | {100 * np.mean(frac):.2f}% | {np.mean(nk):.1f} |")
+            lines.append(f"| {label} | {n} | " + " | ".join(cells)
+                         + f" | {100 * np.mean(frac):.2f}% | {np.mean(nk):.1f} | {np.mean(cost):.0f} |")
         lines.append("")
         _plot(check, rows, metric_names, a.out)
         lines += [f"![{check}]({_png_name(check)})", ""]

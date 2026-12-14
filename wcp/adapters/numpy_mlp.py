@@ -41,6 +41,12 @@ class NumpyMLPAdapter(PolicyAdapter):
     def add_output_affine(self, W, b):
         self.p.post.append((np.asarray(W, float), np.asarray(b, float)))
 
+    def _post_layers(self):
+        return self.p.post
+
+    def add_output_branch(self, Wf, bf, R, L, c):
+        self.p.branches.append(tuple(np.asarray(v, float) for v in (Wf, bf, R, L, c)))
+
     def clone(self):
         return NumpyMLPAdapter(policy=self.p.copy())
 
@@ -48,4 +54,5 @@ class NumpyMLPAdapter(PolicyAdapter):
         self.p.save(path)
 
     def n_wrapper_numbers(self):
-        return int(sum(W.size + b.size for W, b in self.p.pre + self.p.post))
+        wraps = sum(W.size + b.size for W, b in self.p.pre + self.p.post)
+        return int(wraps + sum(sum(v.size for v in br) for br in self.p.branches))

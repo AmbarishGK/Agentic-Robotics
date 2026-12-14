@@ -6,6 +6,7 @@ Network:
     raw obs -> pre layers (insertable affine maps, empty at first)
             -> fixed featurizer [sin q1, cos q1, sin q2, cos q2, tx, ty]
             -> core MLP (tanh hidden layers, linear output)  <- the trained weights
+            (+ added units fed by the raw obs, summed into the core output; empty at first)
             -> post layers (insertable affine maps, empty at first)
             -> joint velocity command [dq1, dq2]
 """
@@ -24,6 +25,7 @@ class Policy:
         self.core = core  # list of (W, b); W has shape (out, in)
         self.pre = []  # list of (W, b) on the 4-d raw obs
         self.post = []  # list of (W, b) on the 2-d action
+        self.branches = []  # added units: list of (Wf, bf, R, L, c); core output += R.T tanh(Wf raw_obs + bf) + L.T raw_obs + c
 
     # ---- running the network -------------------------------------------
     def act(self, obs):
@@ -35,6 +37,9 @@ class Policy:
             h = W @ h + b
             if i < len(self.core) - 1:
                 h = np.tanh(h)
+        raw = np.asarray(obs, dtype=float)
+        for Wf, bf, R, L, c in self.branches:  # added units, summed into the core output
+            h = h + R.T @ np.tanh(Wf @ raw + bf) + L.T @ raw + c
         for W, b in self.post:
             h = W @ h + b
         return h
@@ -72,6 +77,10 @@ class Policy:
             for i, (W, b) in enumerate(layers):
                 arrays[f"{name}_{i}_W"] = W
                 arrays[f"{name}_{i}_b"] = b
+        arrays["n_branches"] = np.array(len(self.branches))
+        for i, br in enumerate(self.branches):
+            for k, v in zip(("Wf", "bf", "R", "L", "c"), br):
+                arrays[f"branch_{i}_{k}"] = v
         np.savez(path, **arrays)
 
     @classmethod
@@ -84,4 +93,6 @@ class Policy:
         p = cls(layers("core"))
         p.pre = layers("pre")
         p.post = layers("post")
+        n_br = int(d["n_branches"]) if "n_branches" in d else 0
+        p.branches = [tuple(d[f"branch_{i}_{k}"].copy() for k in ("Wf", "bf", "R", "L", "c")) for i in range(n_br)]
         return p

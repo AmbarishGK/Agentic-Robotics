@@ -1,0 +1,99 @@
+{
+  "step": "final",
+  "kept": [
+    "finetune_teacher:seed=9"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.1632789472565333,
+        "fails": 215.625
+      },
+      "start_std": {
+        "error": 0.003811267861858513,
+        "fails": 3.583194903195431
+      },
+      "end": {
+        "error": 0.06543780306493374,
+        "fails": 36.75
+      },
+      "end_std": {
+        "error": 0.00232104235785953,
+        "fails": 4.06201920231798
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19645640574235435,
+        "fails": 229.25
+      },
+      "start_std": {
+        "error": 0.005593442871097224,
+        "fails": 6.670832032063167
+      },
+      "end": {
+        "error": 0.12649711650114714,
+        "fails": 138.625
+      },
+      "end_std": {
+        "error": 0.005327037219483394,
+        "fails": 9.132946637625466
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.03193857328955876,
+        "fails": 1.875
+      },
+      "start_std": {
+        "error": 0.0017552837010480764,
+        "fails": 0.8345229603962802
+      },
+      "end": {
+        "error": 0.12660292353590297,
+        "fails": 181.25
+      },
+      "end_std": {
+        "error": 0.002635160242648165,
+        "fails": 5.970163912561961
+      }
+    }
+  },
+  "weights_changed_fraction": 1.0,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 32,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      900,
+      901,
+      902,
+      903,
+      904,
+      905,
+      906,
+      907
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      900,
+      901,
+      902,
+      903,
+      904,
+      905,
+      906,
+      907
+    ]
+  },
+  "final_check_seeds": [
+    900,
+    901,
+    902,
+    903,
+    904,
+    905,
+    906,
+    907
+  ],
+  "time": "2026-12-14T01:16:41"
+}

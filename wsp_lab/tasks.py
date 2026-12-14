@@ -15,7 +15,7 @@ def make_tasks(n, seed):
 
 
 # The agent may look at TUNING and VALIDATION results. TEST is used once, at the very end.
-TUNING_SEED, VALIDATION_SEED, TEST_SEED = 101, 202, 303
+TUNING_SEED, VALIDATION_SEED, TEST_SEED, GATE_SEED = 101, 202, 303, 404
 
 
 def tuning_tasks():
@@ -24,6 +24,11 @@ def tuning_tasks():
 
 def validation_tasks():
     return make_tasks(40, VALIDATION_SEED)
+
+
+def gate_tasks():
+    """Used by the in-loop gate only, so the end-of-run validation stays unseen by it."""
+    return make_tasks(40, GATE_SEED)
 
 
 def test_tasks():

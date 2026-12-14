@@ -9,6 +9,12 @@ for each claim from the proposer:
 then:
     6. validation on tasks the claims never saw; if worse than the start, revert all
     7. final checks run once (held-out tasks, a second simulator), start vs end
+
+Optional "gate" in the config: held-out checks run INSIDE the loop, after the rule says
+keep. The edit is kept only if no gate check gets clearly worse: worse by more than z
+paired standard errors AND by more than "tolerance" (per metric). Without a tolerance,
+a harmless change of 0.3 in a return of -171 counts as "worse" when the seeds agree.
+Gate checks must be different from the final checks.
 """
 import json
 import os
@@ -63,13 +69,35 @@ def run(config, out_dir, quiet=False):
     seeds = list(range(seed_base, seed_base + config.get("seeds", 8)))
     max_kept = config.get("max_kept", None)
 
+    n_rollout_sets = [0]  # how many (policy, seed) evaluations the run paid for
+    seen = {}  # verifier name -> seeds used BEFORE the final checks (for the leak check)
+
+    def evaluate(verifier, policy, seed_list):
+        n_rollout_sets[0] += len(seed_list)
+        seen.setdefault(verifier.name, set()).update(int(x) for x in seed_list)
+        return verifier.evaluate(policy, seed_list)
+
+    direction = 1.0 if tune.metrics[tune.primary] == "max" else -1.0
+
+    def score(policy, seed_list):  # for proposers that search: higher is better
+        res = evaluate(tune, policy, seed_list)
+        return direction * float(np.mean([r[tune.primary] for r in res]))
+
+    gate_cfg = config.get("gate")
+    gates = [build("verifier", g) for g in gate_cfg["checks"]] if gate_cfg else []
+    if gate_cfg:
+        gb = gate_cfg.get("seed_base", seed_base)  # give each gate check its own seed_offset
+        gate_seeds = list(range(gb, gb + gate_cfg.get("seeds", len(seeds))))
+        gate_rule = build("rule", {"type": "paired_se", "z": 0.0})
+
     current = start.clone()
-    cur_res = tune.evaluate(current, seeds)
+    cur_res = evaluate(tune, current, seeds)
     say(f"start on {tune.name}: {_fmt(cur_res)}")
     write({"step": "start", "verifier": tune.name, "seeds": seeds, "mean": _mean(cur_res), "std": _std(cur_res)})
 
     history, kept = [], []
-    for claim in proposer.propose({"policy": current, "history": history}):
+    state = {"policy": current, "history": history, "evaluate": score, "ctx": ctx}
+    for claim in proposer.propose(state):
         args = _resolve(claim.get("args", {}), ctx.get("values", {}))
         try:
             cand, info = edits.apply(current, ctx, claim["op"], args)
@@ -80,8 +108,18 @@ def run(config, out_dir, quiet=False):
             history.append(rec)
             say(f"[{claim.get('id')}] edit failed: {rec['error']}")
             continue
-        cand_res = tune.evaluate(cand, seeds)
+        cand_res = evaluate(tune, cand, seeds)
         keep, det = rule.decide(cur_res, cand_res, tune, claim)
+        if keep and gates:
+            for g in gates:
+                _, gd = gate_rule.decide(evaluate(g, current, gate_seeds), evaluate(g, cand, gate_seeds), g)
+                det[f"gate {g.name}"] = {"gain": gd["gain"], "se": gd["se"]}
+                # worse by more than the noise AND by more than the tolerance (a harm worth caring about)
+                tol = gate_cfg.get("tolerance", {}).get(g.primary, 0.0)
+                if gd["gain"] < -max(gate_cfg.get("z", 1.0) * gd["se"], tol):
+                    keep = False
+                    det["why_rejected"] = f"held-out gate {g.name} got worse ({gd['before']:.3f} -> {gd['after']:.3f})"
+                    break
         rec = {"step": "claim", "id": claim.get("id"), "claim": claim.get("claim"), "op": claim["op"],
                "args": args, "edit_info": info, "before": _mean(cur_res), "after": _mean(cand_res),
                "after_std": _std(cand_res), "decision": det, "kept": bool(keep),
@@ -94,6 +132,7 @@ def run(config, out_dir, quiet=False):
             f"   gain {det['gain']:+.4f} vs {det.get('z_needed', 0)}x SE {det['se']:.4f}  => {verdict}")
         if keep:
             current, cur_res = cand, cand_res
+            state["policy"] = current
             kept.append(claim.get("id"))
             if max_kept is not None and len(kept) >= max_kept:
                 break
@@ -101,8 +140,9 @@ def run(config, out_dir, quiet=False):
     # validation: tasks the claims were not tuned on
     if "validation" in config:
         val = build("verifier", config["validation"])
-        a, b = val.evaluate(start, seeds), val.evaluate(current, seeds)
-        ok, det = build("rule", {"type": "paired_se", "z": 0.0}).decide(a, b, val)
+        a, b = evaluate(val, start, seeds), evaluate(val, current, seeds)
+        _, det = build("rule", {"type": "paired_se", "z": 0.0}).decide(a, b, val)
+        ok = not kept or det["gain"] >= 0.0  # revert only if the edited policy is worse on average
         say(f"validation on {val.name}: start {_fmt(a)}  ->  end {_fmt(b)}  ({'ok' if ok else 'WORSE: reverting all edits'})")
         write({"step": "validation", "verifier": val.name, "start": _mean(a), "end": _mean(b), "ok": bool(ok)})
         if not ok:
@@ -112,12 +152,17 @@ def run(config, out_dir, quiet=False):
     finals = {}
     for spec in config.get("final_checks", []):
         v = build("verifier", spec)
+        if v.name in seen:
+            raise ValueError(f"final check {v.name} reuses a verifier and seed offset used while tuning")
         a, b = v.evaluate(start, seeds), v.evaluate(current, seeds)
         finals[v.name] = {"start": _mean(a), "start_std": _std(a), "end": _mean(b), "end_std": _std(b)}
         say(f"final {v.name}: start {_fmt(a)}  ->  end {_fmt(b)}")
     summary = {"step": "final", "kept": kept, "final_checks": finals,
                "weights_changed_fraction": current.changed_fraction(start),
-               "wrapper_numbers": current.n_wrapper_numbers(), "trained_weights": start.n_params()}
+               "wrapper_numbers": current.n_wrapper_numbers(), "trained_weights": start.n_params(),
+               "rollout_sets_used": n_rollout_sets[0],
+               "seeds_used_before_final": {k: sorted(v) for k, v in seen.items()},
+               "final_check_seeds": seeds}
     write(summary)
     log.close()
     current.save(os.path.join(out_dir, "edited_policy" + config.get("save_ext", ".npz")))

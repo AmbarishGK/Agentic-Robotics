@@ -8,6 +8,11 @@ Contract:
 The SAME seed is used for the before and after runs, so the pipeline can compare
 them pair by pair (a paired test removes most of the noise that the seed adds).
 
+Seed sets do not overlap: a verifier turns (seed_offset, seed[, episode]) into a random
+stream with numpy's SeedSequence, so different offsets give different streams however
+many seeds are used (a clash would need a 64-bit hash collision). Give tuning, selection, gate, validation and final checks
+different offsets (the default configs do).
+
 Register your own, for example one that runs Isaac Lab or MuJoCo, or a real-robot
 script that asks you to record success:
 
@@ -21,7 +26,7 @@ from .registry import register
 
 @register("verifier", "toy_arm")
 class ToyArmVerifier:
-    """The 2-link arm from wsp_lab. split: tuning | validation | test. arm: target | target_sim2 | source."""
+    """The 2-link arm from wsp_lab. split: tuning | validation | gate | test. arm: target | target_sim2 | source."""
 
     metrics = {"error": "min", "fails": "min"}
     primary = "error"
@@ -31,7 +36,9 @@ class ToyArmVerifier:
         from wsp_lab import arm as arms
         from wsp_lab import tasks
 
-        self.tasks = {"tuning": tasks.tuning_tasks, "validation": tasks.validation_tasks, "test": tasks.test_tasks}[split]()
+        self.split = split
+        self.tasks = {"tuning": tasks.tuning_tasks, "validation": tasks.validation_tasks, "gate": tasks.gate_tasks,
+                      "test": tasks.test_tasks}[split]()
         self.arm = {"target": arms.target_arm, "target_sim2": arms.target_arm_second_sim, "source": arms.source_arm}[arm]()
         self.name = f"toy_arm/{arm}/{split}/seeds+{self.seed_offset}"
 
@@ -40,7 +47,7 @@ class ToyArmVerifier:
 
         out = []
         for s in seeds:
-            r = evaluate(policy, self.arm, self.tasks, self.seed_offset + s)
+            r = evaluate(policy, self.arm, self.tasks, [self.seed_offset, int(s)])
             out.append({"error": r["error"], "fails": float(r["fails"])})
         return out
 
@@ -74,7 +81,8 @@ class GymVerifier:
             lo, hi = env.action_space.low, env.action_space.high
             rets = []
             for ep in range(self.episodes):
-                obs, _ = env.reset(seed=self.seed_offset + int(s) * 1000 + ep)
+                key = np.random.SeedSequence([self.seed_offset, int(s), ep]).generate_state(1, np.uint64)[0]
+                obs, _ = env.reset(seed=int(key))
                 total, t, done = 0.0, 0, False
                 while not done:
                     a = np.clip(policy.act(np.asarray(obs, float)), lo, hi)

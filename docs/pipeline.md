@@ -5,16 +5,50 @@
 `wcp/pipeline.py`, in order:
 
 1. Load the start policy (adapter), the context, the proposer, the verifier and the rule from the config.
-2. Test the start policy on the tuning verifier with seeds `seed_base .. seed_base + seeds - 1`.
+2. Test the start policy on the tuning verifier with run seeds `seed_base .. seed_base + seeds - 1`.
 3. For each claim from the proposer:
    - apply the edit to a copy (the current policy is never changed in place);
    - test the copy on the same seeds;
    - ask the rule; keep the copy or drop it;
+   - if a `gate` is set, also test start-of-step vs copy on the gate checks (separate seeds and,
+     for the toy arm, separate gate tasks). Reject if any check gets worse by more than
+     `max(z * SE, tolerance)`;
    - write one JSON line to `log.jsonl` (claim, arguments, numbers before and after, decision, share of weights changed).
    A claim whose edit raises an error is logged and skipped.
-4. Validation: compare start and end on a verifier the claims were not tuned on. If the end is worse, revert every edit.
-5. Final checks: run once, start vs end, on each verifier in `final_checks`. Give them a `seed_offset` so they never reuse a tuning seed.
+4. Validation: compare start and end on a verifier the claims were not tuned on. If an edit
+   was kept and the end is worse, revert every edit.
+5. Final checks: run once, start vs end, on each verifier in `final_checks`. Their seeds come
+   from a separate stream (see Seeds). The run stops with an error if a final-check verifier
+   was already used during tuning.
 6. Save `edited_policy`, `summary.json` and a copy of the config.
+
+## Seeds
+
+A verifier with `seed_offset` o turns run seed s into the random stream for `(o, s)`
+(numpy `SeedSequence`, and for Gymnasium one episode seed per `(o, s, episode)`). Different
+offsets give different streams, so tuning (offset 0), selection (500000), validation (1000000),
+final checks (2000000) and the gate (3000000) never share a seed. `summary.json` lists the
+seeds each verifier used before the final checks, so you can check this yourself.
+
+## Proposers that search
+
+- `best_of`: try several values of one argument on separate selection seeds, then send only
+  the best one to the rule. The rule then tests it on the run seeds, so the pick is not
+  judged on the same seeds it was picked on.
+- `coordinate_search`: tune one or more numbers inside an edit, one at a time, in log space,
+  halving the step when a full pass finds nothing. Also uses the selection seeds.
+- `fit_residual_units` (an edit, usually given by a grid): adds new tanh units next to the
+  network and solves only their output weights by ridge least squares, so the policy moves
+  toward a teacher (for example a model of the target robot). Same idea as AgentMimic's
+  `fit_pinned_features`, without its pin constraint. With `on_policy_episodes` it also fits
+  states the current policy visits.
+
+## Replay and undo
+
+`python -m wcp.replay RUN_DIR` rebuilds the edited policy from the start policy and the kept
+edits in `log.jsonl`, and prints the largest action difference from the saved
+`edited_policy`. `--skip ID` rebuilds without one edit, which is how you undo a single change.
+The start policy file is never written to.
 
 ## A claim
 
@@ -79,6 +113,6 @@ included because it was not run here.
 
 - Fixed seeds: `seed_base`, `seeds`, and `seed_offset` on held-out verifiers.
 - Config and log saved together in the run folder.
-- Several runs per condition: the `experiments/*_suite.py` scripts change `seed_base` (and the random proposer's seed) per run.
+- Several runs per condition: `experiments/compare_methods.py` changes `seed_base` (and the random proposer's seed) per run.
 - Tables and plots: `python -m wcp.report RUN_DIRS --out DIR` groups runs by the config's `label`, gives mean +- std across runs, and lists every claim with its gain and 2 SE.
 - Baselines in the same harness: no edit (the start policy), random weight edits (`random_param_scale`), weak rule (`mean_better`), fine-tuning (`finetune_teacher`).

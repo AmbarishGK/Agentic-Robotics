@@ -1,0 +1,99 @@
+{
+  "step": "final",
+  "kept": [
+    "finetune_teacher:seed=1"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.1591185947237302,
+        "fails": 205.25
+      },
+      "start_std": {
+        "error": 0.0033965745121108657,
+        "fails": 6.363961030678928
+      },
+      "end": {
+        "error": 0.06407916694760998,
+        "fails": 34.25
+      },
+      "end_std": {
+        "error": 0.0011693166232382252,
+        "fails": 3.2841611235921855
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19139052008769727,
+        "fails": 220.25
+      },
+      "start_std": {
+        "error": 0.004775899331297582,
+        "fails": 5.67576300723398
+      },
+      "end": {
+        "error": 0.12352618588293068,
+        "fails": 131.125
+      },
+      "end_std": {
+        "error": 0.0046509177490231925,
+        "fails": 3.833592123769634
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.03158086196999525,
+        "fails": 2.125
+      },
+      "start_std": {
+        "error": 0.0019943337475704323,
+        "fails": 1.1259916264596033
+      },
+      "end": {
+        "error": 0.12701221000480195,
+        "fails": 183.5
+      },
+      "end_std": {
+        "error": 0.003187559671877476,
+        "fails": 3.7416573867739413
+      }
+    }
+  },
+  "weights_changed_fraction": 1.0,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 32,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107
+    ]
+  },
+  "final_check_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107
+  ],
+  "time": "2026-12-14T01:08:52"
+}

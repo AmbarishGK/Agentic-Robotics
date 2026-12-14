@@ -1,0 +1,103 @@
+{
+  "step": "final",
+  "kept": [
+    "c2",
+    "c4",
+    "scale_output:k=1.25",
+    "scale_output:k=1.5",
+    "scale_output:k=2.0"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.15997749522056265,
+        "fails": 209.0
+      },
+      "start_std": {
+        "error": 0.0031510186480974605,
+        "fails": 4.566962103755937
+      },
+      "end": {
+        "error": 0.03771705696440715,
+        "fails": 4.625
+      },
+      "end_std": {
+        "error": 0.003341571043224727,
+        "fails": 1.685018016012207
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19254656151959443,
+        "fails": 224.0
+      },
+      "start_std": {
+        "error": 0.004689252155759894,
+        "fails": 4.65985898008574
+      },
+      "end": {
+        "error": 0.07601078132384462,
+        "fails": 35.125
+      },
+      "end_std": {
+        "error": 0.006291513288075037,
+        "fails": 4.580626906564522
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.03034469280399783,
+        "fails": 1.625
+      },
+      "start_std": {
+        "error": 0.0015597622169095035,
+        "fails": 0.7440238091428449
+      },
+      "end": {
+        "error": 0.13455483432367193,
+        "fails": 225.625
+      },
+      "end_std": {
+        "error": 0.0006070911015738365,
+        "fails": 5.604526232048012
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0,
+  "wrapper_numbers": 64,
+  "trained_weights": 4738,
+  "rollout_sets_used": 88,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      600,
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      600,
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607
+    ]
+  },
+  "final_check_seeds": [
+    600,
+    601,
+    602,
+    603,
+    604,
+    605,
+    606,
+    607
+  ],
+  "time": "2026-12-14T01:13:05"
+}

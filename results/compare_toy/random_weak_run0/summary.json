@@ -1,0 +1,110 @@
+{
+  "step": "final",
+  "kept": [
+    "rand7",
+    "rand8",
+    "rand9",
+    "rand10",
+    "rand13",
+    "rand16",
+    "rand20",
+    "rand21",
+    "rand24",
+    "rand26",
+    "rand27",
+    "rand29"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.16166239037540076,
+        "fails": 209.875
+      },
+      "start_std": {
+        "error": 0.002861444526061452,
+        "fails": 6.770471602058878
+      },
+      "end": {
+        "error": 0.1350677440305279,
+        "fails": 142.75
+      },
+      "end_std": {
+        "error": 0.0029281206961697,
+        "fails": 7.324128422062051
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19504693395773787,
+        "fails": 227.375
+      },
+      "start_std": {
+        "error": 0.004286122055194599,
+        "fails": 5.680480361981471
+      },
+      "end": {
+        "error": 0.171632917429606,
+        "fails": 188.5
+      },
+      "end_std": {
+        "error": 0.004469614046360586,
+        "fails": 4.810702354423639
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.030377680411410708,
+        "fails": 1.75
+      },
+      "start_std": {
+        "error": 0.0014656886229864777,
+        "fails": 0.8864052604279183
+      },
+      "end": {
+        "error": 0.09036455205752561,
+        "fails": 82.875
+      },
+      "end_std": {
+        "error": 0.0019277128257110321,
+        "fails": 9.326421760629469
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0149852258336851,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 264,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "final_check_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "time": "2026-12-14T01:07:49"
+}

@@ -18,7 +18,7 @@ def run_episode(policy, arm, q0, target, rng):
 
 
 def evaluate(policy, arm, tasks, seed):
-    """One replicate: every task once, with noise drawn from `seed`."""
+    """One replicate: every task once, with noise drawn from `seed` (an int or a list of ints)."""
     rng = np.random.default_rng(seed)
     errs, hits = [], 0
     for q0, target in tasks:

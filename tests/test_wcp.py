@@ -119,3 +119,121 @@ def test_torch_adapter_roundtrip(tmp_path):
     q, _ = edits.apply(a, {}, "scale_param", {"name": "2.weight", "factor": 0.0})
     assert np.allclose(q.act(obs), net[2].bias.detach().numpy(), atol=1e-6)
     assert np.allclose(a.act(obs), net(torch.tensor(obs, dtype=torch.float32)).detach().numpy(), atol=1e-6)
+
+
+# ---- tests for the added units, the search proposers, the gate, seeds and replay ----
+def _ctx():
+    return build("context", {"type": "toy_arm"}).as_dict()
+
+
+def test_fit_residual_units_moves_policy_toward_teacher(policy_path):
+    p, ctx = adapter(policy_path), _ctx()
+    q, info = edits.apply(p, ctx, "fit_residual_units", {"n_units": 32, "n_samples": 800})
+    assert info["fit_rms_after"] < info["fit_rms_before"]
+    assert q.changed_fraction(p) == 0 and q.n_wrapper_numbers() > 0  # trained weights untouched
+    # output wrappers added AFTER the fit scale the new units too
+    obs = np.array([0.3, 1.1, 1.0, 0.5])
+    r, _ = edits.apply(q, ctx, "scale_output", {"k": 2.0})
+    assert np.allclose(r.act(obs), 2 * q.act(obs))
+    # an output wrapper added BEFORE the fit is respected: fit still targets the final action
+    w, _ = edits.apply(p, ctx, "scale_output", {"k": 2.0})
+    w2, _ = edits.apply(w, ctx, "fit_residual_units", {"n_units": 32, "n_samples": 800})
+    rng = np.random.default_rng(5)
+    X = [ctx["sample_obs"](rng) for _ in range(300)]
+
+    def err(pol):
+        return np.mean([np.sum((pol.act(x) - ctx["teacher"](x)) ** 2) for x in X])
+
+    assert err(w2) < 0.25 * err(w) and err(q) < err(p)
+
+
+def test_saved_edited_policy_reloads(policy_path, tmp_path):
+    p, ctx = adapter(policy_path), _ctx()
+    q, _ = edits.apply(p, ctx, "fit_residual_units", {"n_units": 16, "n_samples": 400})
+    q, _ = edits.apply(q, ctx, "scale_output", {"k": 1.5})
+    q.save(tmp_path / "e.npz")
+    r = build("adapter", {"type": "numpy_mlp", "path": str(tmp_path / "e.npz")})
+    obs = np.array([0.3, 1.1, 1.0, 0.5])
+    assert np.allclose(q.act(obs), r.act(obs))
+
+
+def test_torch_edited_policy_reloads(tmp_path):
+    torch = pytest.importorskip("torch")
+    net = torch.nn.Sequential(torch.nn.Linear(3, 8), torch.nn.Tanh(), torch.nn.Linear(8, 1))
+    a = build("adapter", {"type": "torch_module", "module": net, "obs_dim": 3, "act_dim": 1})
+    a.add_output_branch(np.ones((2, 3)), np.zeros(2), np.ones((2, 1)), np.zeros((3, 1)), np.zeros(1))
+    q, _ = edits.apply(a, {}, "scale_output", {"k": 3.0})
+    q.save(tmp_path / "e.pt")
+    r = build("adapter", {"type": "torch_module", "path": str(tmp_path / "e.pt"), "obs_dim": 3, "act_dim": 1})
+    obs = np.array([0.1, -0.2, 0.3])
+    assert np.allclose(q.act(obs), r.act(obs), atol=1e-6)
+
+
+def test_seed_sets_are_separate_streams():
+    v0 = build("verifier", {"type": "toy_arm", "split": "tuning", "seed_offset": 0})
+    v1 = build("verifier", {"type": "toy_arm", "split": "tuning", "seed_offset": 1000000})
+
+    class Zero:
+        def act(self, obs):
+            return np.zeros(2)
+
+    # old scheme: offset 0 seed 1000000 == offset 1000000 seed 0. Now they differ.
+    a, b = v0.evaluate(Zero(), [1000000]), v1.evaluate(Zero(), [0])
+    assert a[0]["error"] != b[0]["error"]
+    assert v0.evaluate(Zero(), [3]) == v0.evaluate(Zero(), [3])  # and runs repeat exactly
+
+
+def _small_run(policy_path, tmp_path, proposer, gate=None, name="out"):
+    cfg = {"policy": {"type": "numpy_mlp", "path": policy_path}, "context": {"type": "toy_arm"},
+           "proposer": proposer, "verifier": {"type": "toy_arm", "split": "tuning"}, "seeds": 3,
+           "validation": {"type": "toy_arm", "split": "validation", "seed_offset": 1000000},
+           "final_checks": [{"type": "toy_arm", "split": "test", "seed_offset": 2000000}]}
+    if gate:
+        cfg["gate"] = gate
+    out = str(tmp_path / name)
+    return run(cfg, out, quiet=True), out
+
+
+def test_search_proposers_and_replay(policy_path, tmp_path):
+    from wcp.replay import compare
+
+    prop = {"type": "chain", "proposers": [
+        {"type": "best_of", "op": "scale_output", "arg": "k", "values": [1.0, 2.0], "selection_seeds": 2},
+        {"type": "coordinate_search", "op": "scale_output", "args": {"k": 1.0},
+         "vars": [{"path": ["k"], "start": 1.0, "min": 0.5, "max": 4.0}], "max_evals": 5, "selection_seeds": 2},
+        {"type": "grid", "op": "fit_residual_units", "arg": "seed", "values": [0],
+         "base_args": {"n_units": 16, "n_samples": 400, "on_policy_episodes": 4}}]}
+    (_, summary), out = _small_run(policy_path, tmp_path, prop)
+    log = [json.loads(line) for line in open(f"{out}/log.jsonl")]
+    claims = [r for r in log if r["step"] == "claim"]
+    assert len(claims) == 3 and "selection" not in claims[0]["args"]
+    assert compare(out) < 1e-9  # the saved policy is exactly start + logged kept edits
+    used = summary["seeds_used_before_final"]
+    assert not any("/test/" in name for name in used)  # test tasks never seen before the end
+
+
+def test_gate_blocks_harmful_edit(policy_path, tmp_path):
+    claims = [{"id": "harm", "claim": "", "op": "scale_output", "args": {"k": 0.2}, }]
+    cp = tmp_path / "c.json"
+    cp.write_text(json.dumps(claims))
+
+    class Always:  # a rule that keeps everything, so only the gate can stop the edit
+        def decide(self, before, after, verifier, claim=None):
+            return True, {"gain": 0.0, "se": 0.0}
+
+    from wcp.registry import _REGISTRIES
+
+    _REGISTRIES["rule"].setdefault("always_keep_test", Always)
+    cfg_gate = {"checks": [{"type": "toy_arm", "split": "gate", "seed_offset": 3000000}], "z": 1.0}
+    _small_run(policy_path, tmp_path, {"type": "claims_file", "path": str(cp)}, name="nogate")
+    cfg = json.load(open(tmp_path / "nogate" / "config.json"))
+    cfg["rule"] = {"type": "always_keep_test"}
+    run(dict(cfg), str(tmp_path / "a"), quiet=True)
+    cfg["gate"] = cfg_gate
+    run(dict(cfg), str(tmp_path / "b"), quiet=True)
+
+    def claim(d):
+        return [json.loads(x) for x in open(tmp_path / d / "log.jsonl") if '"step": "claim"' in x][0]
+
+    assert claim("a")["kept"] is True
+    assert claim("b")["kept"] is False and "gate" in claim("b")["decision"]["why_rejected"]

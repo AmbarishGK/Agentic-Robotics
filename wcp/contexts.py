@@ -46,10 +46,28 @@ class ToyArmContext:
             q = np.array([obs[0], obs[1] + tgt.q2_offset])  # measured -> true angles
             return ik_velocity(tgt, q, obs[2:])
 
+        def rollout_obs(policy, rng, n_episodes):
+            """States the policy visits on the target robot, on tuning tasks only."""
+            from wsp_lab.arm import target_arm
+            from wsp_lab.evaluate import DT, STEPS
+            from wsp_lab.tasks import tuning_tasks
+
+            arm, tasks, out = target_arm(), tuning_tasks(), []
+            for i in range(n_episodes):
+                q0, goal = tasks[i % len(tasks)]
+                q = arm.reset(q0)
+                for _ in range(STEPS):
+                    m = arm.measure(q)
+                    obs = np.array([m[0], m[1], goal[0], goal[1]])
+                    out.append(obs)
+                    q, _ = arm.step(q, policy.act(obs), DT, rng)
+            return out
+
         d_off = self.tgt["q2_offset"] - self.src["q2_offset"]
         return {
             "sample_obs": sample_obs,
             "teacher": teacher,
+            "rollout_obs": rollout_obs,
             "values": {
                 "size_ratio": self.size_ratio,
                 "goal_scale": [1.0, 1.0, 1.0 / self.size_ratio, 1.0 / self.size_ratio],
@@ -57,3 +75,39 @@ class ToyArmContext:
             },
             "descriptions": {"source": self.src, "target": self.tgt},
         }
+
+
+@register("context", "pendulum")
+class PendulumContext:
+    """Pendulum target with known gravity g (its 'description'). Teacher: the hand-written
+    swing-up controller with the target's g (examples/pendulum_expert.py)."""
+
+    def __init__(self, g=14.0):
+        self.g = float(g)
+
+    def as_dict(self):
+        from examples.pendulum_expert import expert
+
+        g = self.g
+
+        def sample_obs(rng):
+            th, w = rng.uniform(-np.pi, np.pi), rng.uniform(-8, 8)
+            return np.array([np.cos(th), np.sin(th), w])
+
+        def rollout_obs(policy, rng, n_episodes):
+            import gymnasium as gym
+
+            env, out = gym.make("Pendulum-v1", g=g), []
+            for _ in range(n_episodes):
+                obs, _ = env.reset(seed=int(rng.integers(5 * 10**6, 6 * 10**6)))  # never the check seeds
+                done = False
+                while not done:
+                    out.append(np.asarray(obs, float))
+                    a = np.clip(policy.act(np.asarray(obs, float)), -2, 2).astype(np.float32)
+                    obs, _, term, trunc, _ = env.step(a)
+                    done = term or trunc
+            env.close()
+            return out
+
+        return {"sample_obs": sample_obs, "teacher": lambda o: expert(o, g=g), "rollout_obs": rollout_obs,
+                "values": {"g": g}}

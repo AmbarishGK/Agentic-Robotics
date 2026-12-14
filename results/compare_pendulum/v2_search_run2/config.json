@@ -1,0 +1,134 @@
+{
+  "policy": {
+    "type": "torch_module",
+    "path": "outputs/pendulum_policy.pt",
+    "obs_dim": 3,
+    "act_dim": 1
+  },
+  "proposer": {
+    "type": "chain",
+    "proposers": [
+      {
+        "type": "coordinate_search",
+        "op": "bundle",
+        "args": {
+          "steps": [
+            {
+              "op": "input_affine",
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            {
+              "op": "scale_output",
+              "k": 1.0
+            }
+          ]
+        },
+        "vars": [
+          {
+            "path": [
+              "steps",
+              1,
+              "k"
+            ],
+            "start": 1.0,
+            "min": 0.5,
+            "max": 8.0
+          },
+          {
+            "path": [
+              "steps",
+              0,
+              "scale",
+              2
+            ],
+            "start": 1.0,
+            "min": 0.2,
+            "max": 5.0
+          }
+        ],
+        "why": "Tune torque gain and velocity input scale together.",
+        "max_evals": 40,
+        "selection_offset": 500200
+      }
+    ]
+  },
+  "verifier": {
+    "type": "gym",
+    "env_id": "Pendulum-v1",
+    "env_kwargs": {
+      "g": 14.0
+    },
+    "episodes": 5
+  },
+  "rule": {
+    "type": "paired_se",
+    "z": 2.0
+  },
+  "seeds": 8,
+  "validation": {
+    "type": "gym",
+    "env_id": "Pendulum-v1",
+    "env_kwargs": {
+      "g": 14.0
+    },
+    "episodes": 10,
+    "seed_offset": 1000000
+  },
+  "final_checks": [
+    {
+      "type": "gym",
+      "env_id": "Pendulum-v1",
+      "env_kwargs": {
+        "g": 14.0
+      },
+      "episodes": 20,
+      "seed_offset": 2000000
+    },
+    {
+      "type": "gym",
+      "env_id": "Pendulum-v1",
+      "env_kwargs": {
+        "g": 13.0
+      },
+      "episodes": 20,
+      "seed_offset": 2000000
+    },
+    {
+      "type": "gym",
+      "env_id": "Pendulum-v1",
+      "env_kwargs": {
+        "g": 10.0
+      },
+      "episodes": 20,
+      "seed_offset": 2000000
+    }
+  ],
+  "save_ext": ".pt",
+  "label": "v2_search",
+  "seed_base": 200,
+  "context": {
+    "type": "pendulum",
+    "g": 14.0
+  },
+  "gate": {
+    "checks": [
+      {
+        "type": "gym",
+        "env_id": "Pendulum-v1",
+        "env_kwargs": {
+          "g": 14.0
+        },
+        "episodes": 5,
+        "seed_offset": 3000000
+      }
+    ],
+    "z": 1.0,
+    "tolerance": {
+      "return": 5.0
+    }
+  }
+}
