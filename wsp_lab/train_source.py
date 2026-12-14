@@ -57,9 +57,13 @@ def forward(core, X):
     return acts
 
 
-def train(X, Y, hidden=(64, 64), epochs=300, batch=256, lr=3e-3, seed=0, log=print):
+def train(X, Y, hidden=(64, 64), epochs=300, batch=256, lr=3e-3, seed=0, log=print, init=None):
+    """init: start from these (W, b) layers instead of random (used for fine-tuning)."""
     rng = np.random.default_rng(seed)
-    core = init_core([X.shape[1], *hidden, Y.shape[1]], rng)
+    if init is not None:
+        core = [(W.copy(), b.copy()) for W, b in init]
+    else:
+        core = init_core([X.shape[1], *hidden, Y.shape[1]], rng)
     m = [(np.zeros_like(W), np.zeros_like(b)) for W, b in core]
     v = [(np.zeros_like(W), np.zeros_like(b)) for W, b in core]
     t = 0

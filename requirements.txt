@@ -1,2 +1,6 @@
 numpy>=1.24
 pytest>=7
+# Optional: Gym verifier, PyTorch adapter, report plots
+# gymnasium>=1.0
+# torch>=2.0
+# matplotlib>=3.7
