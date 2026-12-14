@@ -75,19 +75,45 @@ python experiments/compare_methods.py --bench pendulum --runs 10 --out results/c
 
 ## Checked from a fresh clone (14 Dec 2026)
 
-```bash
-git clone -b wsp-lab-agentmimic https://github.com/AmbarishGK/Agentic-Robotics.git
-cd Agentic-Robotics
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt     # 46 s here, from a warm download cache
-sh run_all.sh                       # 2 min 47 s: 19 tests pass, 21 of 21 requirements pass
-python examples/train_pendulum_torch.py --out outputs/pendulum_policy.pt
-python -m wcp.run --config configs/pendulum.json --out outputs/pendulum_run   # 37 s for both lines
+Fresh `git clone` of commit f723dfd into a new folder, then `./reproduce.sh`, on a 4-core
+Linux CPU with Python 3.13.18. Real output, total 5 min 26 s (the install took 109 s from
+a warm download cache; a first install also downloads about 3 GB):
+
+```
+================ SUMMARY ================
+  PASS  Python is 3.10 or newer                                      0s
+  PASS  Make virtual environment .venv                               2s
+  PASS  Install pinned packages (requirements.txt)                   109s
+  PASS  Installed versions match the pins                            0s
+  PASS  Unit tests (pytest)                                          32s
+  PASS  Train toy arm start policy -> outputs/source_policy.npz      19s
+  PASS  Train pendulum start policy -> outputs/pendulum_policy.pt    5s
+  PASS  Toy arm: default weight edit run, then replay                35s
+  PASS  Pendulum: default weight edit run                            30s
+  PASS  New numbers match expected/expected.json                     0s
+  PASS  Saved results meet REQUIREMENTS.md                           94s
+
+RESULT: PASS. Every step worked and every number is inside its tolerance.
 ```
 
-The fresh toy run and pendulum run gave exactly the same final numbers as run 0 of the
-saved results (toy target error 0.0402; pendulum g = 14 return -202.3), and the same
-edited weights hash as the build machine.
+The number check from that run (the new numbers came out exactly the same as the saved ones):
+
+```
+number                                              |   expected |        got |      diff |  allowed | result
+toy_arm: toy_arm/target/test/seeds+2000000          |     0.0402 |     0.0402 |   +0.0000 |   0.0020 | PASS
+toy_arm: toy_arm/target_sim2/test/seeds+2000000     |     0.0749 |     0.0749 |   +0.0000 |   0.0020 | PASS
+toy_arm: toy_arm/source/test/seeds+2000000          |     0.1236 |     0.1236 |   +0.0000 |   0.0025 | PASS
+pendulum: gym/Pendulum-v1/{'g': 14.0}/seeds+2000000 |  -202.3410 |  -202.3410 |   +0.0000 |   4.0468 | PASS
+pendulum: gym/Pendulum-v1/{'g': 13.0}/seeds+2000000 |  -181.3338 |  -181.3338 |   -0.0000 |   3.6267 | PASS
+pendulum: gym/Pendulum-v1/{'g': 10.0}/seeds+2000000 |  -153.7035 |  -153.7035 |   -0.0000 |   3.0741 | PASS
+```
+
+Then `./reproduce.sh --full` in the same folder: every step PASS, the 10-run rerun of every
+method took 23 min, and all 57 means matched the saved results (57 of 57). Total 26 min 48 s.
+
+To see a FAIL, change one number in `expected/expected.json` and run again. I checked the
+number check script this way: it printed "5 of 6 numbers match" and exited with code 1, which
+makes that step and the final line FAIL.
 
 ## Inputs and outputs
 
