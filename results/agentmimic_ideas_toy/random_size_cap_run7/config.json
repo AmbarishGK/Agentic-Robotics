@@ -1,0 +1,61 @@
+{
+  "policy": {
+    "type": "numpy_mlp",
+    "path": "outputs/source_policy.npz"
+  },
+  "context": {
+    "type": "toy_arm"
+  },
+  "proposer": {
+    "type": "chain",
+    "proposers": [
+      {
+        "type": "random_param_scale",
+        "n": 30,
+        "seed": 7
+      }
+    ]
+  },
+  "verifier": {
+    "type": "toy_arm",
+    "split": "tuning",
+    "arm": "target"
+  },
+  "rule": {
+    "type": "paired_se",
+    "z": 2.0,
+    "min_effect": 0.002
+  },
+  "seeds": 8,
+  "validation": {
+    "type": "toy_arm",
+    "split": "validation",
+    "arm": "target",
+    "seed_offset": 1000000
+  },
+  "final_checks": [
+    {
+      "type": "toy_arm",
+      "split": "test",
+      "arm": "target",
+      "seed_offset": 2000000
+    },
+    {
+      "type": "toy_arm",
+      "split": "test",
+      "arm": "target_sim2",
+      "seed_offset": 2000000
+    },
+    {
+      "type": "toy_arm",
+      "split": "test",
+      "arm": "source",
+      "seed_offset": 2000000
+    }
+  ],
+  "label": "random_size_cap",
+  "seed_base": 700,
+  "limits": {
+    "max_rel_action_change": 0.05
+  }
+}

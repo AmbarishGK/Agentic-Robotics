@@ -1,0 +1,104 @@
+{
+  "step": "final",
+  "kept": [
+    "rand6",
+    "rand13",
+    "rand15",
+    "rand16",
+    "rand23",
+    "rand25"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.1602429859575855,
+        "fails": 207.125
+      },
+      "start_std": {
+        "error": 0.00230341484793907,
+        "fails": 4.969550137731641
+      },
+      "end": {
+        "error": 0.13462382923698146,
+        "fails": 141.5
+      },
+      "end_std": {
+        "error": 0.0027443579715191557,
+        "fails": 3.1622776601683795
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19454771410504818,
+        "fails": 224.75
+      },
+      "start_std": {
+        "error": 0.003728408857390423,
+        "fails": 5.311712126450916
+      },
+      "end": {
+        "error": 0.1595028730717981,
+        "fails": 176.625
+      },
+      "end_std": {
+        "error": 0.005367141400350576,
+        "fails": 7.44383733605956
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.030436105782037152,
+        "fails": 1.375
+      },
+      "start_std": {
+        "error": 0.0021100310828472838,
+        "fails": 0.7440238091428449
+      },
+      "end": {
+        "error": 0.07397830006836748,
+        "fails": 44.375
+      },
+      "end_std": {
+        "error": 0.001495597998037459,
+        "fails": 5.262739645035518
+      }
+    }
+  },
+  "weights_changed_fraction": 0.040734487125369354,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 264,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407
+    ]
+  },
+  "final_check_seeds": [
+    400,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407
+  ],
+  "time": "2026-12-14T01:11:38"
+}

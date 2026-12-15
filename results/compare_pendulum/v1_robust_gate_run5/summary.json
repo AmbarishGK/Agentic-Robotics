@@ -1,0 +1,120 @@
+{
+  "step": "final",
+  "kept": [
+    "scale_output:k=1.2",
+    "scale_output:k=1.5",
+    "scale_output:k=2.0",
+    "input_affine:scale=[1.0, 1.0, 0.8]"
+  ],
+  "final_checks": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+      "start": {
+        "return": -950.0961393010009
+      },
+      "start_std": {
+        "return": 61.511208531551674
+      },
+      "end": {
+        "return": -188.26606993625632
+      },
+      "end_std": {
+        "return": 28.89262889778643
+      }
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+      "start": {
+        "return": -175.06539309343225
+      },
+      "start_std": {
+        "return": 29.6375646161789
+      },
+      "end": {
+        "return": -175.03582712445674
+      },
+      "end_std": {
+        "return": 29.970147986859192
+      }
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+      "start": {
+        "return": -154.9821654783114
+      },
+      "start_std": {
+        "return": 18.5381198426427
+      },
+      "end": {
+        "return": -151.7317897592236
+      },
+      "end_std": {
+        "return": 18.41023563738593
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0,
+  "wrapper_numbers": 18,
+  "trained_weights": 4481,
+  "rollout_sets_used": 256,
+  "seeds_used_before_final": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+0": [
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507
+    ],
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+3000000": [
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507
+    ],
+    "gym/Pendulum-v1/{'g': 12.0}/seeds+3000000": [
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507
+    ],
+    "gym/Pendulum-v1/{'g': 16.0}/seeds+3000000": [
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507
+    ],
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+1000000": [
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507
+    ]
+  },
+  "final_check_seeds": [
+    500,
+    501,
+    502,
+    503,
+    504,
+    505,
+    506,
+    507
+  ],
+  "time": "2026-12-14T01:22:51"
+}

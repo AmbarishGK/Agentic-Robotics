@@ -1,0 +1,19 @@
+[
+ {
+  "id": "c2",
+  "claim": "The target is about 1.25x bigger and joint 2's zero differs by 0.25 rad (both from the robot descriptions). Fix both together.",
+  "op": "bundle",
+  "args": {
+   "steps": [
+    {
+     "op": "input_affine",
+     "scale": "$goal_scale"
+    },
+    {
+     "op": "input_affine",
+     "offset": "$joint_offset"
+    }
+   ]
+  }
+ }
+]

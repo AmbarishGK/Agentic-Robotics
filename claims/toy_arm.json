@@ -1,0 +1,14 @@
+[
+  {"id": "c1", "claim": "The target arm is about 1.25x bigger (least squares from the two descriptions). Shrink the goal the policy sees.",
+   "op": "input_affine", "args": {"scale": "$goal_scale"}},
+  {"id": "c2", "claim": "c1 alone fails because joint 2's zero also differs by 0.25 rad. Fix both together.",
+   "op": "bundle", "args": {"steps": [
+      {"op": "input_affine", "scale": "$goal_scale"},
+      {"op": "input_affine", "offset": "$joint_offset"}]}},
+  {"id": "c3", "claim": "Guess: the target motors are stronger, so shrink commands to 0.7x.",
+   "op": "scale_output", "args": {"k": 0.7}},
+  {"id": "c4", "claim": "Links are not exactly in proportion. Fit a 2x2 output map by least squares to the target's kinematic model.",
+   "op": "fit_output_map", "args": {}},
+  {"id": "c5", "claim": "Blind weight edit inside the net, to test the rule: double the first hidden layer's bias.",
+   "op": "scale_param", "args": {"name": "core.0.bias", "factor": 2.0}}
+]

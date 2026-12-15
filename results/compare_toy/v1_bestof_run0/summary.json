@@ -1,0 +1,105 @@
+{
+  "step": "final",
+  "kept": [
+    "c2",
+    "c4",
+    "scale_output:k=4.0"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.16166239037540076,
+        "fails": 209.875
+      },
+      "start_std": {
+        "error": 0.002861444526061452,
+        "fails": 6.770471602058878
+      },
+      "end": {
+        "error": 0.04048872290223547,
+        "fails": 6.375
+      },
+      "end_std": {
+        "error": 0.0029168268244155813,
+        "fails": 0.9161253813129043
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19504693395773787,
+        "fails": 227.375
+      },
+      "start_std": {
+        "error": 0.004286122055194599,
+        "fails": 5.680480361981471
+      },
+      "end": {
+        "error": 0.07796620721004852,
+        "fails": 31.5
+      },
+      "end_std": {
+        "error": 0.0034171810578629636,
+        "fails": 4.242640687119285
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.030377680411410708,
+        "fails": 1.75
+      },
+      "start_std": {
+        "error": 0.0014656886229864777,
+        "fails": 0.8864052604279183
+      },
+      "end": {
+        "error": 0.13491464525284974,
+        "fails": 231.0
+      },
+      "end_std": {
+        "error": 0.0006120931801899183,
+        "fails": 6.187545093630776
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0,
+  "wrapper_numbers": 52,
+  "trained_weights": 4738,
+  "rollout_sets_used": 92,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      500000,
+      500001,
+      500002,
+      500003
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "final_check_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "time": "2026-12-14T01:07:16"
+}

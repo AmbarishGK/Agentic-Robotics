@@ -1,0 +1,107 @@
+{
+  "step": "final",
+  "kept": [
+    "rand0",
+    "rand2",
+    "rand3",
+    "rand4",
+    "rand9",
+    "rand10",
+    "rand12",
+    "rand15",
+    "rand28"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.16080623347882123,
+        "fails": 210.75
+      },
+      "start_std": {
+        "error": 0.0021910192856157847,
+        "fails": 3.24037034920393
+      },
+      "end": {
+        "error": 0.12348019076299489,
+        "fails": 119.375
+      },
+      "end_std": {
+        "error": 0.002086072651705071,
+        "fails": 3.1594529363709247
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19405392040431244,
+        "fails": 228.625
+      },
+      "start_std": {
+        "error": 0.003561946892752446,
+        "fails": 3.6228441865473595
+      },
+      "end": {
+        "error": 0.1584465089137559,
+        "fails": 170.5
+      },
+      "end_std": {
+        "error": 0.002608424080175997,
+        "fails": 6.436503043467892
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.031325397536478436,
+        "fails": 2.25
+      },
+      "start_std": {
+        "error": 0.0025932921546808286,
+        "fails": 0.8864052604279183
+      },
+      "end": {
+        "error": 0.11136009010027614,
+        "fails": 157.625
+      },
+      "end_std": {
+        "error": 0.0012680789944892606,
+        "fails": 6.864765108872991
+      }
+    }
+  },
+  "weights_changed_fraction": 0.06838328408611229,
+  "wrapper_numbers": 0,
+  "trained_weights": 4738,
+  "rollout_sets_used": 264,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307
+    ]
+  },
+  "final_check_seeds": [
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307
+  ],
+  "time": "2026-12-14T04:40:01"
+}

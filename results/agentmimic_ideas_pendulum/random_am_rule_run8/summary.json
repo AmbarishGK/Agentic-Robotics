@@ -1,0 +1,96 @@
+{
+  "step": "final",
+  "kept": [
+    "rand5",
+    "rand7",
+    "rand8",
+    "rand9",
+    "rand11",
+    "rand12",
+    "rand13",
+    "rand15",
+    "rand17",
+    "rand19"
+  ],
+  "final_checks": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+      "start": {
+        "return": -974.1698493242039
+      },
+      "start_std": {
+        "return": 59.45391514210265
+      },
+      "end": {
+        "return": -968.1806885662592
+      },
+      "end_std": {
+        "return": 65.92080861029937
+      }
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+      "start": {
+        "return": -162.6173369911165
+      },
+      "start_std": {
+        "return": 28.78986771122847
+      },
+      "end": {
+        "return": -163.58736873907654
+      },
+      "end_std": {
+        "return": 28.905378287534205
+      }
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+      "start": {
+        "return": -139.6200373866356
+      },
+      "start_std": {
+        "return": 23.058632671957135
+      },
+      "end": {
+        "return": -142.05429023498442
+      },
+      "end_std": {
+        "return": 21.139249233705105
+      }
+    }
+  },
+  "weights_changed_fraction": 0.016291006471769693,
+  "wrapper_numbers": 0,
+  "trained_weights": 4481,
+  "rollout_sets_used": 184,
+  "seeds_used_before_final": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+0": [
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807
+    ],
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+1000000": [
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807
+    ]
+  },
+  "final_check_seeds": [
+    800,
+    801,
+    802,
+    803,
+    804,
+    805,
+    806,
+    807
+  ],
+  "time": "2026-12-14T04:35:09"
+}

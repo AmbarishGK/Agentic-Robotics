@@ -1,0 +1,115 @@
+{
+  "step": "final",
+  "kept": [
+    "c2",
+    "fit_residual_units:seed=7",
+    "scale_output:k=4.0"
+  ],
+  "final_checks": {
+    "toy_arm/target/test/seeds+2000000": {
+      "start": {
+        "error": 0.1603195112439601,
+        "fails": 211.25
+      },
+      "start_std": {
+        "error": 0.003250924035020581,
+        "fails": 3.693623849670827
+      },
+      "end": {
+        "error": 0.03993691144563494,
+        "fails": 6.0
+      },
+      "end_std": {
+        "error": 0.0021050059358812614,
+        "fails": 1.6035674514745464
+      }
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+      "start": {
+        "error": 0.19465059952384495,
+        "fails": 225.875
+      },
+      "start_std": {
+        "error": 0.0039925476302874975,
+        "fails": 4.733995594179856
+      },
+      "end": {
+        "error": 0.07586221254905764,
+        "fails": 33.0
+      },
+      "end_std": {
+        "error": 0.00343129113827931,
+        "fails": 4.4077853201547175
+      }
+    },
+    "toy_arm/source/test/seeds+2000000": {
+      "start": {
+        "error": 0.03081676858671352,
+        "fails": 1.375
+      },
+      "start_std": {
+        "error": 0.001419337367944105,
+        "fails": 0.5175491695067657
+      },
+      "end": {
+        "error": 0.12455913086810241,
+        "fails": 170.25
+      },
+      "end_std": {
+        "error": 0.0006053602481134231,
+        "fails": 4.832922806867792
+      }
+    }
+  },
+  "weights_changed_fraction": 0.0,
+  "wrapper_numbers": 504,
+  "trained_weights": 4738,
+  "rollout_sets_used": 116,
+  "seeds_used_before_final": {
+    "toy_arm/target/tuning/seeds+0": [
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707,
+      500700,
+      500701,
+      500702,
+      500703
+    ],
+    "toy_arm/target/gate/seeds+3000000": [
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707
+    ],
+    "toy_arm/target/validation/seeds+1000000": [
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707
+    ]
+  },
+  "final_check_seeds": [
+    700,
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707
+  ],
+  "time": "2026-12-14T01:14:15"
+}

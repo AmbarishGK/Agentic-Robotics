@@ -1,0 +1,125 @@
+{
+  "policy": {
+    "type": "torch_module",
+    "path": "outputs/pendulum_policy.pt",
+    "obs_dim": 3,
+    "act_dim": 1
+  },
+  "proposer": {
+    "type": "chain",
+    "proposers": [
+      {
+        "type": "best_of",
+        "op": "scale_output",
+        "arg": "k",
+        "values": [
+          1.0,
+          1.2,
+          1.5,
+          2.0
+        ],
+        "why": "Heavier gravity: pick the torque gain.",
+        "selection_offset": 500200
+      },
+      {
+        "type": "best_of",
+        "op": "input_affine",
+        "arg": "scale",
+        "values": [
+          [
+            1.0,
+            1.0,
+            0.8
+          ],
+          [
+            1.0,
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0,
+            1.25
+          ]
+        ],
+        "why": "Swing speed differs: pick the angular velocity input scale.",
+        "selection_offset": 500200
+      }
+    ]
+  },
+  "verifier": {
+    "type": "gym",
+    "env_id": "Pendulum-v1",
+    "env_kwargs": {
+      "g": 14.0
+    },
+    "episodes": 5
+  },
+  "rule": {
+    "type": "paired_se",
+    "z": 2.0
+  },
+  "seeds": 8,
+  "validation": {
+    "type": "gym",
+    "env_id": "Pendulum-v1",
+    "env_kwargs": {
+      "g": 14.0
+    },
+    "episodes": 10,
+    "seed_offset": 1000000
+  },
+  "final_checks": [
+    {
+      "type": "gym",
+      "env_id": "Pendulum-v1",
+      "env_kwargs": {
+        "g": 14.0
+      },
+      "episodes": 20,
+      "seed_offset": 2000000
+    },
+    {
+      "type": "gym",
+      "env_id": "Pendulum-v1",
+      "env_kwargs": {
+        "g": 13.0
+      },
+      "episodes": 20,
+      "seed_offset": 2000000
+    },
+    {
+      "type": "gym",
+      "env_id": "Pendulum-v1",
+      "env_kwargs": {
+        "g": 10.0
+      },
+      "episodes": 20,
+      "seed_offset": 2000000
+    }
+  ],
+  "save_ext": ".pt",
+  "label": "v2",
+  "seed_base": 200,
+  "context": {
+    "type": "pendulum",
+    "g": 14.0
+  },
+  "gate": {
+    "checks": [
+      {
+        "type": "gym",
+        "env_id": "Pendulum-v1",
+        "env_kwargs": {
+          "g": 14.0
+        },
+        "episodes": 5,
+        "seed_offset": 3000000
+      }
+    ],
+    "z": 1.0,
+    "tolerance": {
+      "return": 5.0
+    }
+  }
+}

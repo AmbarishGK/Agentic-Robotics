@@ -1,0 +1,309 @@
+{
+ "note": "Made by scripts/compare_expected.py write from results/ on the build machine.",
+ "tolerance": {
+  "quick": {
+   "error": {
+    "abs": 0.002,
+    "rel": 0.02
+   },
+   "return": {
+    "abs": 3.0,
+    "rel": 0.02
+   }
+  },
+  "full": {
+   "error": {
+    "abs": 0.003,
+    "rel": 0.05
+   },
+   "return": {
+    "abs": 10.0,
+    "rel": 0.05
+   }
+  }
+ },
+ "quick": {
+  "toy_arm": {
+   "toy_arm/target/test/seeds+2000000": 0.040201,
+   "toy_arm/target_sim2/test/seeds+2000000": 0.074875,
+   "toy_arm/source/test/seeds+2000000": 0.123628
+  },
+  "pendulum": {
+   "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": -202.34105,
+   "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": -181.333826,
+   "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": -153.70354
+  }
+ },
+ "full": {
+  "toy": {
+   "auto": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.070004,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.115926,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.118541,
+     "runs": 10
+    }
+   },
+   "finetune": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.066116,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.124341,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.125928,
+     "runs": 10
+    }
+   },
+   "random_gate": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.135868,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.168923,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.06685,
+     "runs": 10
+    }
+   },
+   "random": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.136214,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.167145,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.072172,
+     "runs": 10
+    }
+   },
+   "random_weak": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.134373,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.165487,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.079739,
+     "runs": 10
+    }
+   },
+   "v1_bestof": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.038804,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.076225,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.134704,
+     "runs": 10
+    }
+   },
+   "v1": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.039116,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.076929,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.134725,
+     "runs": 10
+    }
+   },
+   "v2": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.039695,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.075247,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.125354,
+     "runs": 10
+    }
+   },
+   "v2_search": {
+    "toy_arm/target/test/seeds+2000000": {
+     "mean": 0.037839,
+     "runs": 10
+    },
+    "toy_arm/target_sim2/test/seeds+2000000": {
+     "mean": 0.074199,
+     "runs": 10
+    },
+    "toy_arm/source/test/seeds+2000000": {
+     "mean": 0.125169,
+     "runs": 10
+    }
+   }
+  },
+  "pendulum": {
+   "finetune": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -184.423002,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -175.794659,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -152.212898,
+     "runs": 10
+    }
+   },
+   "fit": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -192.102948,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -177.200957,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -158.824981,
+     "runs": 10
+    }
+   },
+   "random_gate": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -747.21178,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -233.147908,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -213.391542,
+     "runs": 10
+    }
+   },
+   "random_robust_gate": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -779.037877,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -174.232581,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -152.617758,
+     "runs": 10
+    }
+   },
+   "random": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -747.21178,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -233.147908,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -213.391542,
+     "runs": 10
+    }
+   },
+   "v1_robust_gate": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -183.945132,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -173.719346,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -152.938007,
+     "runs": 10
+    }
+   },
+   "v1": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -183.945132,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -173.719346,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -152.938007,
+     "runs": 10
+    }
+   },
+   "v2_robust_gate": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -183.931333,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -173.871301,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -152.938997,
+     "runs": 10
+    }
+   },
+   "v2": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -183.931333,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -173.871301,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -152.938997,
+     "runs": 10
+    }
+   },
+   "v2_search": {
+    "gym/Pendulum-v1/{'g': 14.0}/seeds+2000000": {
+     "mean": -183.166312,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 13.0}/seeds+2000000": {
+     "mean": -174.597322,
+     "runs": 10
+    },
+    "gym/Pendulum-v1/{'g': 10.0}/seeds+2000000": {
+     "mean": -209.733928,
+     "runs": 10
+    }
+   }
+  }
+ }
+}
